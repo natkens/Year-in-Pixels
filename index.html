@@ -546,6 +546,10 @@
           Wgraj kopię z pliku (JSON)
           <input id="importJsonInput" type="file" accept="application/json" class="hidden" />
         </label>
+        <button id="clearAllEntriesBtn" type="button" class="w-full py-2.5 px-4 rounded-2xl bg-[#FDF1F1] border border-[#F5D6D6] text-[#B85C5C] text-xs font-semibold hover:bg-[#FCE3E3] transition flex items-center justify-center gap-2">
+          <i data-lucide="trash-2" class="w-4 h-4"></i>
+          Wyczyść wszystkie wpisy (zacznij od zera)
+        </button>
       </div>
     </div>
   </div>
@@ -2409,6 +2413,22 @@
         };
         reader.readAsText(file);
         e.target.value = '';
+      });
+    }
+
+    const clearAllEntriesBtn = document.getElementById('clearAllEntriesBtn');
+    if (clearAllEntriesBtn) {
+      clearAllEntriesBtn.addEventListener('click', () => {
+        state.journals.forEach(j => {
+          j.entries = {};
+        });
+        saveState();
+        renderAll();
+        if (cloudModalEl) {
+          cloudModalEl.classList.add('hidden');
+          cloudModalEl.classList.remove('flex');
+        }
+        showToast('Wyczyszczono wszystkie wpisy (lokalnie i w chmurze)!');
       });
     }
 
