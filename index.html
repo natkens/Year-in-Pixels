@@ -1,0 +1,1658 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Year in Pixels 2027 — Twój pastelowy dziennik</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans + Fraunces (elegancki nagłówek dziennika) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            beigeBg: '#FAF7F2',
+            creamCard: '#FFFDF9',
+            warmText: '#3E3631',
+            mutedText: '#8C827A',
+            softBorder: '#EDE6DC',
+            pixelEmpty: '#EFEAE2',
+            accentSoft: '#E8DFD5',
+            accentDark: '#6B5D54',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Fraunces"', 'serif'],
+          },
+          boxShadow: {
+            soft: '0 8px 30px -6px rgba(62, 54, 49, 0.06), 0 2px 8px -2px rgba(62, 54, 49, 0.04)',
+            float: '0 12px 32px -4px rgba(62, 54, 49, 0.12)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #FAF7F2;
+      color: #3E3631;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Ukrycie paska przewijania dla poziomego scrolla zakładek */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Animacje płynnych przejść */
+    .fade-in {
+      animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .sheet-up {
+      animation: sheetUp 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(100%); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Kształt pikseli */
+    .pixel-cell {
+      transition: transform 0.14s ease, background-color 0.2s ease, border-radius 0.25s ease;
+    }
+    .pixel-cell:active {
+      transform: scale(0.86);
+    }
+    .pixel-square {
+      border-radius: 6px;
+    }
+    .pixel-circle {
+      border-radius: 9999px;
+    }
+
+    /* Aktywny pędzel w legendzie */
+    .brush-active {
+      box-shadow: 0 0 0 2px #FAF7F2, 0 0 0 4px #6B5D54;
+      transform: scale(1.02);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center pb-24 sm:pb-10">
+
+  <!-- Główny kontener aplikacji -->
+  <div class="w-full max-w-[680px] px-3 sm:px-5 pt-4 sm:pt-6">
+
+    <!-- GÓRNY NAGŁÓWEK -->
+    <header class="flex items-center justify-between gap-2 mb-4 px-1">
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-warmText">Year in Pixels</h1>
+          <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-accentSoft text-accentDark">2027</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <!-- Przełącznik kształtu: Kwadraty / Kółka -->
+        <button id="toggleShapeBtn" title="Zmień kształt pikseli" class="p-2.5 rounded-2xl bg-white border border-softBorder text-warmText shadow-soft hover:bg-creamCard transition active:scale-95 flex items-center gap-1.5">
+          <span id="shapeIconWrap"></span>
+        </button>
+
+        <!-- Kopia i Chmura -->
+        <button id="openCloudModalBtn" title="Zarządzaj kolejnością, kopią i chmurą" class="p-2.5 rounded-2xl bg-white border border-softBorder text-warmText shadow-soft hover:bg-creamCard transition active:scale-95 flex items-center gap-1">
+          <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-[#D9C7B8]"></span>
+          <i data-lucide="cloud" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- ZAKŁADKI DZIENNIKÓW (PILL TABS) -->
+    <nav class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-3">
+      <div id="journalTabsContainer" class="flex items-center gap-2"></div>
+      <button id="openOrderModalBtn" title="Zmień kolejność dzienników" class="shrink-0 flex items-center gap-1 px-3 py-2 rounded-full bg-white border border-softBorder text-mutedText text-xs font-semibold hover:text-warmText hover:bg-creamCard transition active:scale-95">
+        <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i>
+        Kolejność
+      </button>
+      <button id="newJournalBtn" class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/80 border border-dashed border-accentDark/40 text-accentDark text-xs font-semibold hover:bg-white transition active:scale-95">
+        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+        Nowy dziennik
+      </button>
+    </nav>
+
+    <!-- GŁÓWNA NAWIGACJA WIDOKÓW (Dziennik / Statystyki) - na desktopie u góry, na mobile także wygodny dolny pasek -->
+    <div class="hidden sm:flex bg-accentSoft/60 p-1 rounded-2xl mb-4 border border-softBorder">
+      <button data-view="grid" class="nav-view-btn flex-1 py-2 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2">
+        <i data-lucide="layout-grid" class="w-4 h-4"></i>
+        Siatka 2027
+      </button>
+      <button data-view="stats" class="nav-view-btn flex-1 py-2 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2">
+        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+        Statystyki
+      </button>
+    </div>
+
+    <!-- ==================== WIDOK 1: SIATKA 2027 ==================== -->
+    <main id="viewGrid" class="fade-in space-y-4">
+
+      <!-- Karta narzędziowa i legendy -->
+      <section class="bg-white rounded-[22px] p-4 shadow-soft border border-softBorder">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <h2 id="activeJournalTitle" class="text-base font-bold text-warmText">Energetyki</h2>
+            <span id="activeJournalUnitBadge" class="hidden text-[11px] font-medium px-2 py-0.5 rounded-full bg-beigeBg text-mutedText"></span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="todayQuickBtn" class="px-3 py-1.5 rounded-full bg-warmText text-white text-xs font-semibold hover:opacity-90 transition active:scale-95 flex items-center gap-1">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              Dziś
+            </button>
+            <button id="editJournalBtn" title="Edytuj dziennik i kolory" class="p-1.5 rounded-full bg-beigeBg text-warmText border border-softBorder hover:bg-accentSoft/60 transition">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Legenda (działa również jako szybki pędzel) -->
+        <div class="flex flex-wrap items-center gap-2" id="legendContainer"></div>
+        <p id="brushHint" class="text-[11px] text-mutedText mt-2.5 flex items-center gap-1">
+          <i data-lucide="info" class="w-3 h-3"></i>
+          Kliknij dowolny piksel lub wybierz kolor powyżej jako szybki pędzel.
+        </p>
+      </section>
+
+      <!-- Karta z siatką 12 × 31 -->
+      <section class="bg-white rounded-[24px] p-3 sm:p-5 shadow-soft border border-softBorder">
+        <!-- Litery miesięcy -->
+        <div class="grid grid-cols-[24px_repeat(12,minmax(0,1fr))] sm:grid-cols-[28px_repeat(12,minmax(0,1fr))] gap-[4px] sm:gap-[6px] mb-2 items-center">
+          <div></div>
+          <div class="text-center text-[10px] sm:text-xs font-bold text-mutedText" title="Styczeń">S</div>
+          <div class="text-center text-[10px] sm:text-xs font-bold text-mutedText" title="Luty">L</div>
+          <div class="text-center text-[10px] sm:text-xs font-bold text-mutedText" title="Marzec">M</div>
+          <div class="text-center text-[10px] sm:text-xs font-bold text-mutedText" title="Kwiecień">K</div>
+          <div class="text-center text-[10px] sm:text-xs font-bold text-mutedText" title="Maj">M</div>
+          <div class="text-center text-[10px] sm:text-xs font-bold text-mutedText" title="Czerwiec">C</div>
+          <div class="text-center text-[10px] sm:text-xs font-bold text-mutedText" title="Lipiec">L</div>
+          <div class="text-center text-[10px] sm:text-xs font-bold text-mutedText" title="Sierpień">S</div>
+          <div class="text-center text-[10px] sm:text-xs font-bold text-mutedText" title="Wrzesień">W</div>
+          <div class="text-center text-[10px] sm:text-xs font-bold text-mutedText" title="Październik">P</div>
+          <div class="text-center text-[10px] sm:text-xs font-bold text-mutedText" title="Listopad">L</div>
+          <div class="text-center text-[10px] sm:text-xs font-bold text-mutedText" title="Grudzień">G</div>
+        </div>
+
+        <!-- Wiersze 1..31 -->
+        <div id="pixelsGrid" class="space-y-[4px] sm:space-y-[6px]"></div>
+      </section>
+    </main>
+
+    <!-- ==================== WIDOK 2: STATYSTYKI ==================== -->
+    <main id="viewStats" class="hidden fade-in space-y-4">
+
+      <!-- Wewnętrzne zakładki statystyk (segmented control) -->
+      <div class="bg-white p-1.5 rounded-2xl shadow-soft border border-softBorder flex items-center gap-1 overflow-x-auto no-scrollbar">
+        <button data-stat="overview" class="stat-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition">Przegląd</button>
+        <button data-stat="donut" class="stat-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition">Wykres kołowy</button>
+        <button data-stat="weekday" class="stat-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition">Według dnia</button>
+        <button data-stat="trend" class="stat-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition">Trend</button>
+        <button data-stat="byKey" class="stat-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition">Według klucza</button>
+      </div>
+
+      <!-- Kontener zawartości wybranej zakładki statystyk -->
+      <section class="bg-white rounded-[24px] p-5 shadow-soft border border-softBorder min-h-[340px]">
+
+        <!-- 1. PRZEGLĄD -->
+        <div id="statPanelOverview" class="stat-panel space-y-5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-base text-warmText">Przegląd roku 2027</h3>
+            <span id="overviewJournalBadge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-beigeBg text-mutedText"></span>
+          </div>
+
+          <!-- Podsumowanie liczbowe (np. Energetyki ml / L) -->
+          <div id="numericSummaryCard" class="hidden rounded-2xl bg-gradient-to-br from-[#FAF3EB] to-[#F3E8DC] p-4 border border-softBorder">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <p class="text-[11px] font-medium text-mutedText uppercase tracking-wider">Łączna suma</p>
+                <p id="numericTotalText" class="text-xl font-bold text-warmText mt-0.5">—</p>
+              </div>
+              <div>
+                <p class="text-[11px] font-medium text-mutedText uppercase tracking-wider">Średnia w dzień z wpisem</p>
+                <p id="numericAvgText" class="text-xl font-bold text-warmText mt-0.5">—</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kafelki zliczeń dla każdego klucza -->
+          <div id="overviewCountsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+
+          <div class="pt-4 border-t border-softBorder flex items-center justify-between">
+            <span class="text-sm text-mutedText font-medium">Łącznie zapisanych dni</span>
+            <span id="overviewTotalDays" class="text-lg font-bold text-warmText">0 / 365</span>
+          </div>
+        </div>
+
+        <!-- 2. WYKRES KOŁOWY (DONUT) -->
+        <div id="statPanelDonut" class="stat-panel hidden space-y-4">
+          <h3 class="font-bold text-base text-warmText text-center">Udział procentowy</h3>
+          <div class="relative h-[250px] w-full flex items-center justify-center">
+            <canvas id="donutChart"></canvas>
+            <div id="donutEmptyMsg" class="hidden absolute inset-0 flex flex-col items-center justify-center text-mutedText text-sm">
+              Brak danych do wyświetlenia wykresu
+            </div>
+          </div>
+          <div id="donutLegend" class="flex flex-wrap justify-center gap-3 pt-2"></div>
+        </div>
+
+        <!-- 3. WEDŁUG DNIA TYGODNIA -->
+        <div id="statPanelWeekday" class="stat-panel hidden space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-base text-warmText">Według dnia tygodnia</h3>
+          </div>
+          <!-- Przełącznik Pn–Nd -->
+          <div class="flex items-center justify-between gap-1 bg-beigeBg p-1 rounded-2xl border border-softBorder" id="weekdaySelector"></div>
+          <div class="h-[260px] w-full relative">
+            <canvas id="weekdayChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 4. TREND -->
+        <div id="statPanelTrend" class="stat-panel hidden space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h3 class="font-bold text-base text-warmText">Trend roczny</h3>
+            <div class="flex bg-beigeBg p-1 rounded-xl border border-softBorder">
+              <button id="trendMonthlyBtn" class="px-3 py-1 rounded-lg text-xs font-semibold transition bg-white shadow-sm text-warmText">Miesięcznie</button>
+              <button id="trendCumulativeBtn" class="px-3 py-1 rounded-lg text-xs font-semibold transition text-mutedText">Suma narastająca</button>
+            </div>
+          </div>
+          <div class="h-[270px] w-full relative">
+            <canvas id="trendChart"></canvas>
+          </div>
+          <div id="trendLegend" class="flex flex-wrap justify-center gap-3 pt-1"></div>
+        </div>
+
+        <!-- 5. WEDŁUG KLUCZA -->
+        <div id="statPanelByKey" class="stat-panel hidden space-y-4">
+          <h3 class="font-bold text-base text-warmText">Statystyki według klucza</h3>
+          <div id="byKeyPills" class="flex flex-wrap gap-2"></div>
+          <div class="h-[260px] w-full relative">
+            <canvas id="byKeyChart"></canvas>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Szybki przycisk danych testowych -->
+      <div class="flex justify-center pt-1">
+        <button id="seedDemoDataBtn" class="text-xs font-medium text-mutedText hover:text-warmText underline underline-offset-4 transition">
+          Wypełnij przykładowe dane testowe (aby podejrzeć wykresy)
+        </button>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- DOLNA NAWIGACJA (MOBILE) -->
+  <nav class="sm:hidden fixed bottom-3 left-3 right-3 bg-white/95 backdrop-blur-md border border-softBorder rounded-3xl shadow-float p-1.5 flex items-center gap-1 z-30">
+    <button data-view="grid" class="nav-view-btn flex-1 py-2.5 rounded-2xl text-xs font-semibold transition flex flex-col items-center justify-center gap-1">
+      <i data-lucide="layout-grid" class="w-4 h-4"></i>
+      Siatka 2027
+    </button>
+    <button data-view="stats" class="nav-view-btn flex-1 py-2.5 rounded-2xl text-xs font-semibold transition flex flex-col items-center justify-center gap-1">
+      <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+      Statystyki
+    </button>
+  </nav>
+
+  <!-- ==================== MODAL: WYBÓR KOLORU DLA DNIA (BOTTOM SHEET) ==================== -->
+  <div id="dayModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-[#3E3631]/30 backdrop-blur-[2px]">
+    <div class="sheet-up w-full sm:max-w-sm bg-white rounded-t-[28px] sm:rounded-[28px] p-5 shadow-float border border-softBorder">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-mutedText" id="dayModalJournalName">Dziennik</p>
+          <h3 class="text-lg font-bold text-warmText" id="dayModalDateTitle">1 stycznia 2027</h3>
+        </div>
+        <button id="closeDayModalBtn" class="p-2 rounded-full bg-beigeBg text-mutedText hover:text-warmText">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div id="dayModalOptions" class="space-y-2 max-h-[55vh] overflow-y-auto pr-1"></div>
+
+      <button id="clearDayBtn" class="mt-4 w-full py-2.5 rounded-2xl border border-softBorder text-xs font-semibold text-mutedText hover:bg-beigeBg hover:text-warmText transition flex items-center justify-center gap-1.5">
+        <i data-lucide="eraser" class="w-3.5 h-3.5"></i>
+        Wyczyść ten dzień
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EDYCJA / TWORZENIE DZIENNIKA ==================== -->
+  <div id="journalEditorModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-[#3E3631]/30 backdrop-blur-[2px]">
+    <div class="sheet-up w-full sm:max-w-md bg-white rounded-t-[28px] sm:rounded-[28px] p-5 shadow-float border border-softBorder max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between mb-4 shrink-0">
+        <h3 id="editorModalTitle" class="text-lg font-bold text-warmText">Edytuj dziennik</h3>
+        <button id="closeEditorModalBtn" class="p-2 rounded-full bg-beigeBg text-mutedText hover:text-warmText">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="overflow-y-auto space-y-4 pr-1 flex-1">
+        <div>
+          <label class="block text-xs font-semibold text-mutedText mb-1">Nazwa dziennika</label>
+          <input id="editorJournalName" type="text" placeholder="np. Energetyki, Sen, Woda" class="w-full px-3.5 py-2.5 rounded-xl bg-beigeBg border border-softBorder text-sm text-warmText focus:outline-none focus:ring-2 focus:ring-accentDark/30" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-mutedText mb-1">Jednostka (opcjonalnie, np. ml, h, szklanki)</label>
+          <input id="editorJournalUnit" type="text" placeholder="np. ml" class="w-full px-3.5 py-2.5 rounded-xl bg-beigeBg border border-softBorder text-sm text-warmText focus:outline-none focus:ring-2 focus:ring-accentDark/30" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-xs font-semibold text-mutedText">Klucze i pastelowe kolory</label>
+            <button id="addKeyRowBtn" class="text-xs font-semibold text-accentDark hover:underline flex items-center gap-1">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              Dodaj klucz
+            </button>
+          </div>
+          <div id="editorKeysList" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <div class="pt-4 mt-3 border-t border-softBorder flex items-center justify-between gap-2 shrink-0">
+        <button id="deleteJournalBtn" class="hidden px-3.5 py-2.5 rounded-xl text-xs font-semibold text-[#B85C5C] bg-[#FDF1F1] hover:bg-[#FCE3E3] transition">
+          Usuń dziennik
+        </button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button id="cancelEditorBtn" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-mutedText hover:bg-beigeBg transition">Anuluj</button>
+          <button id="saveJournalBtn" class="px-5 py-2.5 rounded-xl text-xs font-semibold text-white bg-warmText hover:opacity-90 transition">Zapisz</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: KOLEJNOŚĆ DZIENNIKÓW ==================== -->
+  <div id="orderModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-[#3E3631]/30 backdrop-blur-[2px]">
+    <div class="sheet-up w-full sm:max-w-md bg-white rounded-t-[28px] sm:rounded-[28px] p-5 shadow-float border border-softBorder max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between mb-3 shrink-0">
+        <h3 class="text-lg font-bold text-warmText">Kolejność dzienników</h3>
+        <button id="closeOrderModalBtn" class="p-2 rounded-full bg-beigeBg text-mutedText hover:text-warmText">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-mutedText mb-3">Użyj strzałek, aby ustawić kolejność zakładek. Zmiany zapisują się automatycznie.</p>
+      <div id="orderListContainer" class="space-y-2 overflow-y-auto pr-1 flex-1"></div>
+      <button id="doneOrderModalBtn" class="mt-4 w-full py-2.5 rounded-2xl bg-warmText text-white text-xs font-semibold hover:opacity-90 transition">
+        Gotowe
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: KOPIA I CHMURA ==================== -->
+  <div id="cloudModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-[#3E3631]/30 backdrop-blur-[2px]">
+    <div class="sheet-up w-full sm:max-w-md bg-white rounded-t-[28px] sm:rounded-[28px] p-5 shadow-float border border-softBorder">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <div class="p-2 rounded-xl bg-beigeBg text-warmText">
+            <i data-lucide="cloud" class="w-4 h-4"></i>
+          </div>
+          <h3 class="text-lg font-bold text-warmText">Chmura i kopia zapasowa</h3>
+        </div>
+        <button id="closeCloudModalBtn" class="p-2 rounded-full bg-beigeBg text-mutedText hover:text-warmText">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="rounded-2xl bg-beigeBg p-3.5 border border-softBorder mb-4">
+        <div class="flex items-center gap-2 mb-1">
+          <span id="cloudModalDot" class="w-2.5 h-2.5 rounded-full bg-[#D9C7B8]"></span>
+          <span id="cloudStatusText" class="text-xs font-semibold text-warmText">Łączenie z chmurą...</span>
+        </div>
+        <p class="text-[11px] text-mutedText leading-relaxed">
+          Wszystkie Twoje dzienniki, kolejność zakładek, kolory i codzienne wpisy zapisują się automatycznie w chmurze, aby nigdy nie zniknęły.
+        </p>
+        <p id="cloudUserIdText" class="text-[10px] text-mutedText mt-2 break-all font-mono"></p>
+      </div>
+
+      <div class="space-y-2.5">
+        <button id="exportJsonBtn" class="w-full py-3 rounded-2xl bg-warmText text-white text-sm font-semibold hover:opacity-90 transition flex items-center justify-center gap-2">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          Pobierz dodatkową kopię (JSON)
+        </button>
+
+        <label class="w-full py-3 rounded-2xl bg-beigeBg border border-softBorder text-warmText text-sm font-semibold hover:bg-accentSoft/60 transition flex items-center justify-center gap-2 cursor-pointer">
+          <i data-lucide="upload" class="w-4 h-4"></i>
+          Wgraj kopię z pliku (JSON)
+          <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast powiadomień (zamiast alert()) -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-all duration-300 bg-warmText text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-float"></div>
+
+  <!-- Firebase SDK (Chmura: Auth + Firestore) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    window.__firebaseSDK = {
+      initializeApp,
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken,
+      getFirestore,
+      doc,
+      setDoc,
+      onSnapshot
+    };
+    window.dispatchEvent(new Event('firebase-sdk-ready'));
+  </script>
+
+  <script>
+    // =========================================================================
+    // STAŁE I DANE DOMYŚLNE (ROK 2027 - NIEPRZESTĘPNY)
+    // =========================================================================
+    const YEAR = 2027;
+    const STORAGE_KEY = 'year_in_pixels_2027_v2';
+    const DAYS_IN_MONTH = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    const MONTHS_FULL = [
+      'stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca',
+      'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'
+    ];
+    const MONTHS_SHORT = [
+      'Sty', 'Lut', 'Mar', 'Kwi', 'Maj', 'Cze',
+      'Lip', 'Sie', 'Wrz', 'Paź', 'Lis', 'Gru'
+    ];
+    const WEEKDAYS_SHORT = ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd'];
+    const WEEKDAYS_FULL = [
+      'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota', 'Niedziela'
+    ];
+
+    function createDefaultState() {
+      return {
+        pixelShape: 'square', // 'square' | 'circle'
+        activeJournalId: 'nastroj',
+        journals: [
+          {
+            id: 'nastroj',
+            name: 'Nastrój',
+            unit: '',
+            keys: [
+              { id: 'great', label: 'Świetnie', color: '#A8D5BA', value: null },
+              { id: 'good', label: 'Dobrze', color: '#CDE8D6', value: null },
+              { id: 'ok', label: 'W porządku', color: '#F9EBB2', value: null },
+              { id: 'low', label: 'Słabo', color: '#F5B7A3', value: null },
+              { id: 'bad', label: 'Źle', color: '#E08B8B', value: null }
+            ],
+            entries: {}
+          },
+          {
+            id: 'energetyki',
+            name: 'Energetyki',
+            unit: 'ml',
+            keys: [
+              { id: 'e250', label: '250 ml', color: '#F2D0D0', value: 250 },
+              { id: 'e500', label: '500 ml', color: '#DDA8A8', value: 500 },
+              { id: 'e750', label: '750 ml', color: '#C17D7D', value: 750 },
+              { id: 'e1000', label: '1 L', color: '#8C5353', value: 1000 }
+            ],
+            entries: {}
+          },
+          {
+            id: 'sport',
+            name: 'Sport',
+            unit: '',
+            keys: [
+              { id: 'rower', label: 'Rower', color: '#B7D7C8', value: null },
+              { id: 'bieganie', label: 'Bieganie', color: '#F6C6B2', value: null },
+              { id: 'ciezary', label: 'Ciężary', color: '#D8CBE8', value: null },
+              { id: 'basen', label: 'Basen', color: '#BFD8EC', value: null },
+              { id: 'tenis', label: 'Tenis', color: '#F4E3A8', value: null }
+            ],
+            entries: {}
+          },
+          {
+            id: 'plakanie',
+            name: 'Płakanie',
+            unit: 'raz(y)',
+            keys: [
+              { id: 'c1', label: '1 raz', color: '#D8E6F2', value: 1 },
+              { id: 'c2', label: '2 razy', color: '#B6D0E6', value: 2 },
+              { id: 'c3', label: '3 razy', color: '#8FB4D4', value: 3 },
+              { id: 'c4', label: '4+ razy', color: '#6E95B8', value: 4 }
+            ],
+            entries: {}
+          },
+          {
+            id: 'bole_glowy',
+            name: 'Bóle głowy',
+            unit: '',
+            keys: [
+              { id: 'bol', label: 'Ból głowy', color: '#E8C5B0', value: null },
+              { id: 'migrena', label: 'Migrena', color: '#C98A8A', value: null }
+            ],
+            entries: {}
+          }
+        ]
+      };
+    }
+
+    // Stan aplikacji
+    let state = loadState();
+    let activeView = 'grid'; // 'grid' | 'stats'
+    let activeStatTab = 'overview'; // 'overview' | 'donut' | 'weekday' | 'trend' | 'byKey'
+    let activeBrushKeyId = null; // null = otwiera modal dnia
+    let selectedDateKey = null; // do modala dnia
+    let selectedWeekdayIdx = 0; // 0 = Poniedziałek .. 6 = Niedziela
+    let trendMode = 'monthly'; // 'monthly' | 'cumulative'
+    let selectedByKeyId = null;
+    let editorMode = 'edit'; // 'edit' | 'create'
+    let editorTempKeys = [];
+
+    // Stan synchronizacji w chmurze
+    let cloudDb = null;
+    let cloudUser = null;
+    let cloudDocRef = null;
+    let isRemoteUpdate = false;
+    let cloudReady = false;
+    let saveCloudTimer = null;
+
+    // Instancje Chart.js
+    const charts = {
+      donut: null,
+      weekday: null,
+      trend: null,
+      byKey: null
+    };
+
+    // =========================================================================
+    // ZAPIS I ODCZYT (LOCAL + CHMURA FIRESTORE)
+    // =========================================================================
+    function updateCloudBadge(status, userIdText = '') {
+      const dot = document.getElementById('cloudStatusDot');
+      const modalDot = document.getElementById('cloudModalDot');
+      const txt = document.getElementById('cloudStatusText');
+      const uidEl = document.getElementById('cloudUserIdText');
+      if (!dot || !modalDot || !txt) return;
+
+      if (status === 'connected') {
+        dot.className = 'w-2 h-2 rounded-full bg-[#7FB78A]';
+        modalDot.className = 'w-2.5 h-2.5 rounded-full bg-[#7FB78A]';
+        txt.textContent = 'Połączono z chmurą — autozapis aktywny';
+      } else if (status === 'saving') {
+        dot.className = 'w-2 h-2 rounded-full bg-[#E5C67E]';
+        modalDot.className = 'w-2.5 h-2.5 rounded-full bg-[#E5C67E]';
+        txt.textContent = 'Zapisywanie w chmurze...';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-[#D9C7B8]';
+        modalDot.className = 'w-2.5 h-2.5 rounded-full bg-[#D9C7B8]';
+        txt.textContent = 'Tryb lokalny (gotowe do synchronizacji)';
+      }
+
+      if (uidEl && userIdText) {
+        uidEl.textContent = `ID konta w chmurze: ${userIdText}`;
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        if (!parsed.journals || !parsed.journals.length) return createDefaultState();
+        return parsed;
+      } catch (e) {
+        console.error('Błąd odczytu localStorage:', e);
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Nie udało się zapisać danych lokalnie.');
+      }
+
+      if (cloudReady && cloudUser && cloudDocRef && !isRemoteUpdate) {
+        updateCloudBadge('saving', cloudUser.uid);
+        clearTimeout(saveCloudTimer);
+        saveCloudTimer = setTimeout(async () => {
+          try {
+            const { setDoc } = window.__firebaseSDK;
+            await setDoc(cloudDocRef, {
+              data: JSON.stringify(state),
+              updatedAt: new Date().toISOString()
+            });
+            updateCloudBadge('connected', cloudUser.uid);
+          } catch (err) {
+            console.error('Błąd zapisu w chmurze:', err);
+            updateCloudBadge('local');
+          }
+        }, 250);
+      }
+    }
+
+    async function initCloudSync() {
+      if (!window.__firebaseSDK) return;
+      if (typeof __firebase_config === 'undefined') {
+        updateCloudBadge('local');
+        return;
+      }
+
+      try {
+        const {
+          initializeApp, getAuth, signInAnonymously, signInWithCustomToken,
+          getFirestore, doc, setDoc, onSnapshot
+        } = window.__firebaseSDK;
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'year-in-pixels-2027';
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        cloudDb = getFirestore(app);
+        const auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          cloudUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          cloudUser = cred.user;
+        }
+
+        if (!cloudUser) return;
+
+        cloudDocRef = doc(cloudDb, 'artifacts', appId, 'users', cloudUser.uid, 'pixels', 'state2027');
+        cloudReady = true;
+        updateCloudBadge('connected', cloudUser.uid);
+
+        onSnapshot(cloudDocRef, (snapshot) => {
+          if (snapshot.exists()) {
+            const payload = snapshot.data();
+            if (payload && payload.data) {
+              try {
+                const remoteState = JSON.parse(payload.data);
+                if (remoteState && Array.isArray(remoteState.journals) && remoteState.journals.length) {
+                  isRemoteUpdate = true;
+                  state = remoteState;
+                  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+                  renderAll();
+                  isRemoteUpdate = false;
+                }
+              } catch (e) {
+                console.error('Błąd parsowania danych z chmury:', e);
+              }
+            }
+          } else {
+            // Pierwsze uruchomienie: wyślij domyślny stan do chmury
+            setDoc(cloudDocRef, {
+              data: JSON.stringify(state),
+              updatedAt: new Date().toISOString()
+            }).catch((err) => console.error('Błąd inicjalizacji chmury:', err));
+          }
+        }, (err) => {
+          console.error('Błąd nasłuchiwania chmury:', err);
+          updateCloudBadge('local');
+        });
+      } catch (err) {
+        console.error('Błąd uruchamiania chmury:', err);
+        updateCloudBadge('local');
+      }
+    }
+
+    function getActiveJournal() {
+      return state.journals.find(j => j.id === state.activeJournalId) || state.journals[0];
+    }
+
+    function formatDateKey(monthIdx, day) {
+      const m = String(monthIdx + 1).padStart(2, '0');
+      const d = String(day).padStart(2, '0');
+      return `${YEAR}-${m}-${d}`;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0', '-translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', '-translate-y-2');
+      }, 2400);
+    }
+
+    // =========================================================================
+    // RENDEROWANIE GŁÓWNE
+    // =========================================================================
+    function renderAll() {
+      renderShapeToggleIcon();
+      renderJournalTabs();
+      renderViewSwitchers();
+
+      if (activeView === 'grid') {
+        document.getElementById('viewGrid').classList.remove('hidden');
+        document.getElementById('viewStats').classList.add('hidden');
+        renderGridView();
+      } else {
+        document.getElementById('viewGrid').classList.add('hidden');
+        document.getElementById('viewStats').classList.remove('hidden');
+        renderStatsView();
+      }
+
+      lucide.createIcons();
+    }
+
+    function renderShapeToggleIcon() {
+      const wrap = document.getElementById('shapeIconWrap');
+      if (state.pixelShape === 'square') {
+        wrap.innerHTML = `<span class="w-4 h-4 rounded-[4px] border-2 border-warmText inline-block"></span>`;
+      } else {
+        wrap.innerHTML = `<span class="w-4 h-4 rounded-full border-2 border-warmText inline-block"></span>`;
+      }
+    }
+
+    function renderJournalTabs() {
+      const container = document.getElementById('journalTabsContainer');
+      container.innerHTML = '';
+      state.journals.forEach(journal => {
+        const isActive = journal.id === state.activeJournalId;
+        const btn = document.createElement('button');
+        btn.className = `shrink-0 px-4 py-2 rounded-full text-xs font-semibold transition active:scale-95 border ${
+          isActive
+            ? 'bg-warmText text-white border-warmText shadow-soft'
+            : 'bg-white text-warmText border-softBorder hover:bg-creamCard'
+        }`;
+        btn.textContent = journal.name;
+        btn.addEventListener('click', () => {
+          state.activeJournalId = journal.id;
+          activeBrushKeyId = null;
+          selectedByKeyId = journal.keys[0]?.id || null;
+          saveState();
+          renderAll();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderViewSwitchers() {
+      document.querySelectorAll('.nav-view-btn').forEach(btn => {
+        const isActive = btn.dataset.view === activeView;
+        if (isActive) {
+          btn.className = 'nav-view-btn flex-1 py-2 sm:py-2 rounded-xl sm:rounded-xl text-xs sm:text-sm font-semibold transition flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 bg-white text-warmText shadow-soft';
+        } else {
+          btn.className = 'nav-view-btn flex-1 py-2 sm:py-2 rounded-xl sm:rounded-xl text-xs sm:text-sm font-semibold transition flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 text-mutedText hover:text-warmText';
+        }
+      });
+    }
+
+    // =========================================================================
+    // WIDOK SIATKI 2027
+    // =========================================================================
+    function renderGridView() {
+      const journal = getActiveJournal();
+      document.getElementById('activeJournalTitle').textContent = journal.name;
+
+      const unitBadge = document.getElementById('activeJournalUnitBadge');
+      if (journal.unit) {
+        unitBadge.textContent = journal.unit;
+        unitBadge.classList.remove('hidden');
+      } else {
+        unitBadge.classList.add('hidden');
+      }
+
+      // Legenda / Pędzel
+      const legend = document.getElementById('legendContainer');
+      legend.innerHTML = '';
+      journal.keys.forEach(k => {
+        const isBrush = activeBrushKeyId === k.id;
+        const btn = document.createElement('button');
+        btn.className = `flex items-center gap-2 px-3 py-1.5 rounded-full bg-beigeBg border border-softBorder text-xs font-medium text-warmText transition ${
+          isBrush ? 'brush-active' : 'hover:bg-accentSoft/60'
+        }`;
+        const shapeClass = state.pixelShape === 'circle' ? 'rounded-full' : 'rounded-[4px]';
+        btn.innerHTML = `<span class="w-3.5 h-3.5 ${shapeClass} shrink-0 border border-black/5" style="background-color:${k.color}"></span><span>${k.label}</span>`;
+        btn.addEventListener('click', () => {
+          activeBrushKeyId = (activeBrushKeyId === k.id) ? null : k.id;
+          renderGridView();
+        });
+        legend.appendChild(btn);
+      });
+
+      const hint = document.getElementById('brushHint');
+      if (activeBrushKeyId) {
+        const k = journal.keys.find(x => x.id === activeBrushKeyId);
+        hint.innerHTML = `<i data-lucide="paintbrush" class="w-3 h-3"></i> Tryb szybkiego malowania: <strong>${k ? k.label : ''}</strong> — kliknij piksel, aby pomalować (kliknij kolor ponownie, aby wyłączyć).`;
+      } else {
+        hint.innerHTML = `<i data-lucide="info" class="w-3 h-3"></i> Kliknij dowolny piksel lub wybierz kolor powyżej jako szybki pędzel.`;
+      }
+
+      // Siatka 12 x 31
+      const grid = document.getElementById('pixelsGrid');
+      grid.innerHTML = '';
+      const keyColorMap = Object.fromEntries(journal.keys.map(k => [k.id, k.color]));
+      const shapeClass = state.pixelShape === 'circle' ? 'pixel-circle' : 'pixel-square';
+
+      for (let day = 1; day <= 31; day++) {
+        const row = document.createElement('div');
+        row.className = 'grid grid-cols-[24px_repeat(12,minmax(0,1fr))] sm:grid-cols-[28px_repeat(12,minmax(0,1fr))] gap-[4px] sm:gap-[6px] items-center';
+
+        const dayNum = document.createElement('div');
+        dayNum.className = 'text-[10px] sm:text-xs font-medium text-mutedText text-right pr-1 select-none';
+        dayNum.textContent = day;
+        row.appendChild(dayNum);
+
+        for (let m = 0; m < 12; m++) {
+          const maxDays = DAYS_IN_MONTH[m];
+          if (day > maxDays) {
+            const emptySlot = document.createElement('div');
+            emptySlot.className = 'aspect-square w-full';
+            row.appendChild(emptySlot);
+            continue;
+          }
+
+          const dateKey = formatDateKey(m, day);
+          const entryKeyId = journal.entries[dateKey];
+          const bgColor = entryKeyId && keyColorMap[entryKeyId] ? keyColorMap[entryKeyId] : '#EFEAE2';
+
+          const cell = document.createElement('button');
+          cell.className = `pixel-cell ${shapeClass} aspect-square w-full border border-black/[0.03] focus:outline-none`;
+          cell.style.backgroundColor = bgColor;
+          cell.title = `${day} ${MONTHS_FULL[m]} ${YEAR}`;
+
+          cell.addEventListener('click', () => {
+            if (activeBrushKeyId) {
+              // Szybkie malowanie (ponowne kliknięcie tym samym pędzlem czyści dzień)
+              if (journal.entries[dateKey] === activeBrushKeyId) {
+                delete journal.entries[dateKey];
+              } else {
+                journal.entries[dateKey] = activeBrushKeyId;
+              }
+              saveState();
+              renderGridView();
+            } else {
+              openDayModal(dateKey, m, day);
+            }
+          });
+
+          row.appendChild(cell);
+        }
+        grid.appendChild(row);
+      }
+
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // MODAL WYBORU DNIA
+    // =========================================================================
+    function openDayModal(dateKey, monthIdx, day) {
+      const journal = getActiveJournal();
+      selectedDateKey = dateKey;
+      document.getElementById('dayModalJournalName').textContent = journal.name;
+      document.getElementById('dayModalDateTitle').textContent = `${day} ${MONTHS_FULL[monthIdx]} ${YEAR}`;
+
+      const optionsWrap = document.getElementById('dayModalOptions');
+      optionsWrap.innerHTML = '';
+      const currentVal = journal.entries[dateKey];
+
+      journal.keys.forEach(k => {
+        const isSelected = currentVal === k.id;
+        const btn = document.createElement('button');
+        btn.className = `w-full flex items-center justify-between px-4 py-3 rounded-2xl border transition active:scale-[0.98] ${
+          isSelected ? 'border-accentDark bg-beigeBg' : 'border-softBorder bg-white hover:bg-creamCard'
+        }`;
+        const shapeClass = state.pixelShape === 'circle' ? 'rounded-full' : 'rounded-md';
+        btn.innerHTML = `
+          <div class="flex items-center gap-3">
+            <span class="w-5 h-5 ${shapeClass} border border-black/5" style="background-color:${k.color}"></span>
+            <span class="text-sm font-semibold text-warmText">${k.label}</span>
+          </div>
+          ${isSelected ? '<i data-lucide="check" class="w-4 h-4 text-accentDark"></i>' : ''}
+        `;
+        btn.addEventListener('click', () => {
+          journal.entries[dateKey] = k.id;
+          saveState();
+          closeDayModal();
+          renderGridView();
+        });
+        optionsWrap.appendChild(btn);
+      });
+
+      const modal = document.getElementById('dayModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeDayModal() {
+      const modal = document.getElementById('dayModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // WIDOK STATYSTYK
+    // =========================================================================
+    function renderStatsView() {
+      const journal = getActiveJournal();
+
+      // Zaktualizuj zakładki
+      document.querySelectorAll('.stat-tab-btn').forEach(btn => {
+        const active = btn.dataset.stat === activeStatTab;
+        btn.className = `stat-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
+          active ? 'bg-warmText text-white shadow-sm' : 'text-mutedText hover:text-warmText hover:bg-beigeBg'
+        }`;
+      });
+
+      // Pokaż aktywny panel
+      document.querySelectorAll('.stat-panel').forEach(p => p.classList.add('hidden'));
+
+      if (activeStatTab === 'overview') {
+        document.getElementById('statPanelOverview').classList.remove('hidden');
+        renderStatOverview(journal);
+      } else if (activeStatTab === 'donut') {
+        document.getElementById('statPanelDonut').classList.remove('hidden');
+        renderStatDonut(journal);
+      } else if (activeStatTab === 'weekday') {
+        document.getElementById('statPanelWeekday').classList.remove('hidden');
+        renderStatWeekday(journal);
+      } else if (activeStatTab === 'trend') {
+        document.getElementById('statPanelTrend').classList.remove('hidden');
+        renderStatTrend(journal);
+      } else if (activeStatTab === 'byKey') {
+        document.getElementById('statPanelByKey').classList.remove('hidden');
+        renderStatByKey(journal);
+      }
+    }
+
+    function getCounts(journal) {
+      const counts = {};
+      journal.keys.forEach(k => counts[k.id] = 0);
+      Object.values(journal.entries).forEach(keyId => {
+        if (counts[keyId] !== undefined) counts[keyId]++;
+      });
+      return counts;
+    }
+
+    function renderStatOverview(journal) {
+      document.getElementById('overviewJournalBadge').textContent = journal.name;
+      const counts = getCounts(journal);
+      const totalDays = Object.values(counts).reduce((a, b) => a + b, 0);
+
+      // Karty zliczeń
+      const grid = document.getElementById('overviewCountsGrid');
+      grid.innerHTML = '';
+      const shapeClass = state.pixelShape === 'circle' ? 'rounded-full' : 'rounded-lg';
+
+      journal.keys.forEach(k => {
+        const card = document.createElement('div');
+        card.className = 'rounded-2xl bg-beigeBg/70 border border-softBorder p-3.5 flex flex-col items-center text-center';
+        card.innerHTML = `
+          <span class="w-7 h-7 ${shapeClass} mb-2 border border-black/5" style="background-color:${k.color}"></span>
+          <span class="text-xs font-medium text-mutedText">${k.label}</span>
+          <span class="text-xl font-bold text-warmText mt-0.5">${counts[k.id]}</span>
+        `;
+        grid.appendChild(card);
+      });
+
+      document.getElementById('overviewTotalDays').textContent = `${totalDays} / 365`;
+
+      // Podsumowanie liczbowe (np. Energetyki ml)
+      const numericCard = document.getElementById('numericSummaryCard');
+      const hasNumeric = journal.keys.some(k => typeof k.value === 'number' && !isNaN(k.value) && k.value > 0);
+
+      if (hasNumeric) {
+        let sum = 0;
+        let numericDays = 0;
+        journal.keys.forEach(k => {
+          if (typeof k.value === 'number' && !isNaN(k.value)) {
+            const c = counts[k.id] || 0;
+            sum += c * k.value;
+            numericDays += c;
+          }
+        });
+        const unit = journal.unit || '';
+        const avg = numericDays > 0 ? Math.round(sum / numericDays) : 0;
+
+        let totalStr = `${sum.toLocaleString('pl-PL')} ${unit}`.trim();
+        if (unit.toLowerCase() === 'ml' && sum >= 1000) {
+          totalStr += ` (${(sum / 1000).toFixed(2).replace('.', ',')} L)`;
+        }
+
+        document.getElementById('numericTotalText').textContent = totalStr;
+        document.getElementById('numericAvgText').textContent = `${avg.toLocaleString('pl-PL')} ${unit}`.trim();
+        numericCard.classList.remove('hidden');
+      } else {
+        numericCard.classList.add('hidden');
+      }
+    }
+
+    function renderStatDonut(journal) {
+      const counts = getCounts(journal);
+      const total = Object.values(counts).reduce((a, b) => a + b, 0);
+      const emptyMsg = document.getElementById('donutEmptyMsg');
+      const legend = document.getElementById('donutLegend');
+
+      if (charts.donut) {
+        charts.donut.destroy();
+        charts.donut = null;
+      }
+
+      if (total === 0) {
+        emptyMsg.classList.remove('hidden');
+        legend.innerHTML = '';
+        return;
+      }
+      emptyMsg.classList.add('hidden');
+
+      const labels = journal.keys.map(k => k.label);
+      const data = journal.keys.map(k => counts[k.id]);
+      const colors = journal.keys.map(k => k.color);
+
+      const ctx = document.getElementById('donutChart').getContext('2d');
+      charts.donut = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels,
+          datasets: [{
+            data,
+            backgroundColor: colors,
+            borderWidth: 2,
+            borderColor: '#FFFFFF',
+            hoverOffset: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (c) => {
+                  const pct = ((c.raw / total) * 100).toFixed(1).replace('.', ',');
+                  return ` ${c.label}: ${c.raw} (${pct}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+
+      legend.innerHTML = '';
+      journal.keys.forEach(k => {
+        const pct = ((counts[k.id] / total) * 100).toFixed(1).replace('.', ',');
+        const pill = document.createElement('div');
+        pill.className = 'flex items-center gap-1.5 text-xs font-medium text-warmText bg-beigeBg px-2.5 py-1 rounded-full';
+        pill.innerHTML = `<span class="w-2.5 h-2.5 rounded-full" style="background:${k.color}"></span>${k.label} <span class="text-mutedText">(${pct}%)</span>`;
+        legend.appendChild(pill);
+      });
+    }
+
+    function renderStatWeekday(journal) {
+      const selector = document.getElementById('weekdaySelector');
+      selector.innerHTML = '';
+      WEEKDAYS_SHORT.forEach((d, idx) => {
+        const btn = document.createElement('button');
+        btn.className = `flex-1 py-1.5 rounded-xl text-xs font-semibold transition ${
+          selectedWeekdayIdx === idx ? 'bg-white text-warmText shadow-sm' : 'text-mutedText hover:text-warmText'
+        }`;
+        btn.textContent = d;
+        btn.addEventListener('click', () => {
+          selectedWeekdayIdx = idx;
+          renderStatWeekday(journal);
+        });
+        selector.appendChild(btn);
+      });
+
+      const counts = {};
+      journal.keys.forEach(k => counts[k.id] = 0);
+
+      Object.entries(journal.entries).forEach(([dateKey, keyId]) => {
+        const [y, m, d] = dateKey.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        // JS: 0=Nd, 1=Pn..6=Sob -> konwersja na 0=Pn..6=Nd
+        const jsDay = dt.getDay();
+        const normalized = (jsDay + 6) % 7;
+        if (normalized === selectedWeekdayIdx && counts[keyId] !== undefined) {
+          counts[keyId]++;
+        }
+      });
+
+      if (charts.weekday) charts.weekday.destroy();
+      const ctx = document.getElementById('weekdayChart').getContext('2d');
+      charts.weekday = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: journal.keys.map(k => k.label),
+          datasets: [{
+            label: WEEKDAYS_FULL[selectedWeekdayIdx],
+            data: journal.keys.map(k => counts[k.id]),
+            backgroundColor: journal.keys.map(k => k.color),
+            borderRadius: 10,
+            maxBarThickness: 46
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, ticks: { precision: 0, color: '#8C827A' }, grid: { color: '#F0EAE1' } },
+            x: { ticks: { color: '#8C827A', font: { size: 11 } }, grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    function getMonthlySeries(journal, cumulative = false) {
+      return journal.keys.map(k => {
+        const arr = new Array(12).fill(0);
+        Object.entries(journal.entries).forEach(([dateKey, keyId]) => {
+          if (keyId === k.id) {
+            const monthIdx = parseInt(dateKey.split('-')[1], 10) - 1;
+            if (monthIdx >= 0 && monthIdx < 12) arr[monthIdx]++;
+          }
+        });
+        if (cumulative) {
+          let running = 0;
+          for (let i = 0; i < 12; i++) {
+            running += arr[i];
+            arr[i] = running;
+          }
+        }
+        return { key: k, data: arr };
+      });
+    }
+
+    function renderStatTrend(journal) {
+      const mBtn = document.getElementById('trendMonthlyBtn');
+      const cBtn = document.getElementById('trendCumulativeBtn');
+      if (trendMode === 'monthly') {
+        mBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold transition bg-white shadow-sm text-warmText';
+        cBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold transition text-mutedText';
+      } else {
+        cBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold transition bg-white shadow-sm text-warmText';
+        mBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold transition text-mutedText';
+      }
+
+      const series = getMonthlySeries(journal, trendMode === 'cumulative');
+
+      if (charts.trend) charts.trend.destroy();
+      const ctx = document.getElementById('trendChart').getContext('2d');
+      charts.trend = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: MONTHS_SHORT,
+          datasets: series.map(s => ({
+            label: s.key.label,
+            data: s.data,
+            borderColor: s.key.color,
+            backgroundColor: s.key.color,
+            tension: 0.35,
+            borderWidth: 2.5,
+            pointRadius: 3,
+            pointHoverRadius: 5,
+            fill: false
+          }))
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, ticks: { precision: 0, color: '#8C827A' }, grid: { color: '#F0EAE1' } },
+            x: { ticks: { color: '#8C827A', font: { size: 11 } }, grid: { display: false } }
+          }
+        }
+      });
+
+      const legend = document.getElementById('trendLegend');
+      legend.innerHTML = '';
+      journal.keys.forEach(k => {
+        const el = document.createElement('div');
+        el.className = 'flex items-center gap-1.5 text-xs text-warmText';
+        el.innerHTML = `<span class="w-2.5 h-2.5 rounded-full" style="background:${k.color}"></span>${k.label}`;
+        legend.appendChild(el);
+      });
+    }
+
+    function renderStatByKey(journal) {
+      if (!selectedByKeyId || !journal.keys.some(k => k.id === selectedByKeyId)) {
+        selectedByKeyId = journal.keys[0]?.id || null;
+      }
+
+      const pills = document.getElementById('byKeyPills');
+      pills.innerHTML = '';
+      journal.keys.forEach(k => {
+        const active = k.id === selectedByKeyId;
+        const btn = document.createElement('button');
+        btn.className = `flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
+          active ? 'bg-warmText text-white border-warmText' : 'bg-beigeBg text-warmText border-softBorder hover:bg-accentSoft/60'
+        }`;
+        btn.innerHTML = `<span class="w-2.5 h-2.5 rounded-full" style="background:${k.color}"></span>${k.label}`;
+        btn.addEventListener('click', () => {
+          selectedByKeyId = k.id;
+          renderStatByKey(journal);
+        });
+        pills.appendChild(btn);
+      });
+
+      const targetKey = journal.keys.find(k => k.id === selectedByKeyId);
+      if (!targetKey) return;
+
+      const monthly = new Array(12).fill(0);
+      Object.entries(journal.entries).forEach(([dateKey, keyId]) => {
+        if (keyId === targetKey.id) {
+          const monthIdx = parseInt(dateKey.split('-')[1], 10) - 1;
+          if (monthIdx >= 0 && monthIdx < 12) monthly[monthIdx]++;
+        }
+      });
+
+      if (charts.byKey) charts.byKey.destroy();
+      const ctx = document.getElementById('byKeyChart').getContext('2d');
+      charts.byKey = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: MONTHS_SHORT,
+          datasets: [{
+            label: targetKey.label,
+            data: monthly,
+            borderColor: targetKey.color,
+            backgroundColor: targetKey.color + '40',
+            fill: true,
+            tension: 0.35,
+            borderWidth: 2.5,
+            pointBackgroundColor: targetKey.color,
+            pointRadius: 3.5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, ticks: { precision: 0, color: '#8C827A' }, grid: { color: '#F0EAE1' } },
+            x: { ticks: { color: '#8C827A', font: { size: 11 } }, grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // EDYTOR DZIENNIKA (TWORZENIE / EDYCJA)
+    // =========================================================================
+    function openJournalEditor(mode) {
+      editorMode = mode;
+      const modal = document.getElementById('journalEditorModal');
+      const title = document.getElementById('editorModalTitle');
+      const delBtn = document.getElementById('deleteJournalBtn');
+      const nameInput = document.getElementById('editorJournalName');
+      const unitInput = document.getElementById('editorJournalUnit');
+
+      if (mode === 'create') {
+        title.textContent = 'Nowy dziennik';
+        delBtn.classList.add('hidden');
+        nameInput.value = '';
+        unitInput.value = '';
+        editorTempKeys = [
+          { id: 'k_' + Date.now() + '_1', label: 'Dobrze', color: '#A8D5BA', value: null },
+          { id: 'k_' + Date.now() + '_2', label: 'Średnio', color: '#F9EBB2', value: null }
+        ];
+      } else {
+        const journal = getActiveJournal();
+        title.textContent = 'Edytuj dziennik';
+        if (state.journals.length > 1) delBtn.classList.remove('hidden');
+        else delBtn.classList.add('hidden');
+        nameInput.value = journal.name;
+        unitInput.value = journal.unit || '';
+        editorTempKeys = journal.keys.map(k => ({ ...k }));
+      }
+
+      renderEditorKeysList();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function renderEditorKeysList() {
+      const wrap = document.getElementById('editorKeysList');
+      wrap.innerHTML = '';
+      editorTempKeys.forEach((k, idx) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-2 bg-beigeBg p-2 rounded-xl border border-softBorder';
+        row.innerHTML = `
+          <input type="color" value="${k.color}" data-idx="${idx}" class="editor-key-color w-8 h-8 rounded-lg border-0 bg-transparent cursor-pointer shrink-0" />
+          <input type="text" value="${k.label}" placeholder="Nazwa" data-idx="${idx}" class="editor-key-label flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white border border-softBorder text-xs text-warmText focus:outline-none" />
+          <input type="number" value="${k.value !== null && k.value !== undefined ? k.value : ''}" placeholder="Wartość" data-idx="${idx}" class="editor-key-val w-20 px-2 py-1.5 rounded-lg bg-white border border-softBorder text-xs text-warmText focus:outline-none" title="Opcjonalna wartość liczbowa (np. 250 dla 250ml)" />
+          <button data-idx="${idx}" class="editor-key-del p-1.5 rounded-lg text-mutedText hover:text-[#B85C5C] hover:bg-white transition" title="Usuń klucz">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        `;
+        wrap.appendChild(row);
+      });
+
+      wrap.querySelectorAll('.editor-key-color').forEach(el => {
+        el.addEventListener('input', (e) => {
+          editorTempKeys[e.target.dataset.idx].color = e.target.value;
+        });
+      });
+      wrap.querySelectorAll('.editor-key-label').forEach(el => {
+        el.addEventListener('input', (e) => {
+          editorTempKeys[e.target.dataset.idx].label = e.target.value;
+        });
+      });
+      wrap.querySelectorAll('.editor-key-val').forEach(el => {
+        el.addEventListener('input', (e) => {
+          const v = e.target.value;
+          editorTempKeys[e.target.dataset.idx].value = v === '' ? null : Number(v);
+        });
+      });
+      wrap.querySelectorAll('.editor-key-del').forEach(el => {
+        el.addEventListener('click', (e) => {
+          if (editorTempKeys.length <= 1) {
+            showToast('Dziennik musi mieć przynajmniej jeden klucz.');
+            return;
+          }
+          const idx = Number(e.currentTarget.dataset.idx);
+          editorTempKeys.splice(idx, 1);
+          renderEditorKeysList();
+        });
+      });
+
+      lucide.createIcons();
+    }
+
+    function closeJournalEditor() {
+      const modal = document.getElementById('journalEditorModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // KOLEJNOŚĆ DZIENNIKÓW (STRZAŁKI GÓRA / DÓŁ)
+    // =========================================================================
+    function openOrderModal() {
+      renderOrderList();
+      const modal = document.getElementById('orderModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeOrderModal() {
+      const modal = document.getElementById('orderModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function moveJournal(index, delta) {
+      const target = index + delta;
+      if (target < 0 || target >= state.journals.length) return;
+      const temp = state.journals[index];
+      state.journals[index] = state.journals[target];
+      state.journals[target] = temp;
+      saveState();
+      renderOrderList();
+      renderJournalTabs();
+    }
+
+    function renderOrderList() {
+      const container = document.getElementById('orderListContainer');
+      container.innerHTML = '';
+      state.journals.forEach((j, idx) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 bg-beigeBg px-3.5 py-2.5 rounded-2xl border border-softBorder';
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-xs font-bold text-mutedText w-4">${idx + 1}.</span>
+            <span class="text-sm font-semibold text-warmText truncate">${j.name}</span>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button data-idx="${idx}" data-dir="-1" class="order-move-btn p-1.5 rounded-xl bg-white border border-softBorder text-warmText hover:bg-accentSoft/60 transition disabled:opacity-30" ${idx === 0 ? 'disabled' : ''} title="Przesuń w górę">
+              <i data-lucide="arrow-up" class="w-4 h-4"></i>
+            </button>
+            <button data-idx="${idx}" data-dir="1" class="order-move-btn p-1.5 rounded-xl bg-white border border-softBorder text-warmText hover:bg-accentSoft/60 transition disabled:opacity-30" ${idx === state.journals.length - 1 ? 'disabled' : ''} title="Przesuń w dół">
+              <i data-lucide="arrow-down" class="w-4 h-4"></i>
+            </button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+
+      container.querySelectorAll('.order-move-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const idx = Number(e.currentTarget.dataset.idx);
+          const dir = Number(e.currentTarget.dataset.dir);
+          moveJournal(idx, dir);
+        });
+      });
+
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // EVENT LISTENERY
+    // =========================================================================
+    document.getElementById('toggleShapeBtn').addEventListener('click', () => {
+      state.pixelShape = state.pixelShape === 'square' ? 'circle' : 'square';
+      saveState();
+      renderAll();
+    });
+
+    document.querySelectorAll('.nav-view-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeView = btn.dataset.view;
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll('.stat-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeStatTab = btn.dataset.stat;
+        renderStatsView();
+      });
+    });
+
+    document.getElementById('trendMonthlyBtn').addEventListener('click', () => {
+      trendMode = 'monthly';
+      renderStatTrend(getActiveJournal());
+    });
+    document.getElementById('trendCumulativeBtn').addEventListener('click', () => {
+      trendMode = 'cumulative';
+      renderStatTrend(getActiveJournal());
+    });
+
+    // Przycisk "Zaznacz dzień" (dzisiaj lub 1 stycznia jeśli przed 2027)
+    document.getElementById('todayQuickBtn').addEventListener('click', () => {
+      const now = new Date();
+      let m = 0, d = 1;
+      if (now.getFullYear() === YEAR) {
+        m = now.getMonth();
+        d = now.getDate();
+      }
+      openDayModal(formatDateKey(m, d), m, d);
+    });
+
+    // Modal dnia
+    document.getElementById('closeDayModalBtn').addEventListener('click', closeDayModal);
+    document.getElementById('dayModal').addEventListener('click', (e) => {
+      if (e.target.id === 'dayModal') closeDayModal();
+    });
+    document.getElementById('clearDayBtn').addEventListener('click', () => {
+      const journal = getActiveJournal();
+      if (selectedDateKey) {
+        delete journal.entries[selectedDateKey];
+        saveState();
+        closeDayModal();
+        renderGridView();
+      }
+    });
+
+    // Edytor dziennika
+    document.getElementById('newJournalBtn').addEventListener('click', () => openJournalEditor('create'));
+    document.getElementById('editJournalBtn').addEventListener('click', () => openJournalEditor('edit'));
+    document.getElementById('closeEditorModalBtn').addEventListener('click', closeJournalEditor);
+    document.getElementById('cancelEditorBtn').addEventListener('click', closeJournalEditor);
+    document.getElementById('journalEditorModal').addEventListener('click', (e) => {
+      if (e.target.id === 'journalEditorModal') closeJournalEditor();
+    });
+
+    // Kolejność dzienników
+    document.getElementById('openOrderModalBtn').addEventListener('click', openOrderModal);
+    document.getElementById('closeOrderModalBtn').addEventListener('click', closeOrderModal);
+    document.getElementById('doneOrderModalBtn').addEventListener('click', closeOrderModal);
+    document.getElementById('orderModal').addEventListener('click', (e) => {
+      if (e.target.id === 'orderModal') closeOrderModal();
+    });
+
+    document.getElementById('saveJournalBtn').addEventListener('click', () => {
+      const name = document.getElementById('editorJournalName').value.trim();
+      const unit = document.getElementById('editorJournalUnit').value.trim();
+      if (!name) {
+        showToast('Wpisz nazwę dziennika.');
+        return;
+      }
+      const cleanKeys = editorTempKeys
+        .map(k => ({ ...k, label: (k.label || '').trim() || 'Bez nazwy' }));
+
+      if (editorMode === 'create') {
+        const newId = 'j_' + Date.now();
+        state.journals.push({ id: newId, name, unit, keys: cleanKeys, entries: {} });
+        state.activeJournalId = newId;
+        showToast('Utworzono nowy dziennik!');
+      } else {
+        const journal = getActiveJournal();
+        journal.name = name;
+        journal.unit = unit;
+        journal.keys = cleanKeys;
+        showToast('Zapisano zmiany w dzienniku.');
+      }
+
+      saveState();
+      closeJournalEditor();
+      renderAll();
+    });
+
+    document.getElementById('deleteJournalBtn').addEventListener('click', () => {
+      if (state.journals.length <= 1) return;
+      state.journals = state.journals.filter(j => j.id !== state.activeJournalId);
+      state.activeJournalId = state.journals[0].id;
+      saveState();
+      closeJournalEditor();
+      renderAll();
+      showToast('Dziennik został usunięty.');
+    });
+
+    // Kopia i Chmura
+    document.getElementById('openCloudModalBtn').addEventListener('click', () => {
+      const m = document.getElementById('cloudModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    });
+    document.getElementById('closeCloudModalBtn').addEventListener('click', () => {
+      const m = document.getElementById('cloudModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    });
+    document.getElementById('cloudModal').addEventListener('click', (e) => {
+      if (e.target.id === 'cloudModal') {
+        e.target.classList.add('hidden');
+        e.target.classList.remove('flex');
+      }
+    });
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `year-in-pixels-2027-kopia.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Pobrano plik z kopią zapasową!');
+    });
+
+    document.getElementById('importJsonInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed.journals || !Array.isArray(parsed.journals)) throw new Error('Invalid format');
+          state = parsed;
+          saveState();
+          renderAll();
+          document.getElementById('cloudModal').classList.add('hidden');
+          document.getElementById('cloudModal').classList.remove('flex');
+          showToast('Przywrócono kopię zapasową!');
+        } catch (err) {
+          showToast('Nieprawidłowy plik kopii zapasowej.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    // Wypełnianie przykładowych danych testowych do podejrzenia wykresów
+    document.getElementById('seedDemoDataBtn').addEventListener('click', () => {
+      const journal = getActiveJournal();
+      if (!journal.keys.length) return;
+      for (let m = 0; m < 12; m++) {
+        for (let d = 1; d <= DAYS_IN_MONTH[m]; d++) {
+          if (Math.random() < 0.72) {
+            const rndKey = journal.keys[Math.floor(Math.random() * journal.keys.length)];
+            journal.entries[formatDateKey(m, d)] = rndKey.id;
+          }
+        }
+      }
+      saveState();
+      renderStatsView();
+      showToast('Wypełniono przykładowe dane dla testów statystyk.');
+    });
+
+    // Start aplikacji
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+      if (window.__firebaseSDK) {
+        initCloudSync();
+      } else {
+        window.addEventListener('firebase-sdk-ready', initCloudSync, { once: true });
+      }
+    });
+  </script>
+</body>
+</html>
