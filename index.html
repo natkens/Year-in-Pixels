@@ -149,21 +149,6 @@
       -webkit-appearance: none;
       margin: 0;
     }
-    /* Tryb ciemny (Ciepły jaśniejszy brąz / Espresso) */
-    body.dark-mode { background-color: #2A221C; color: #F5ECE2; }
-    body.dark-mode .bg-white,
-    body.dark-mode .bg-creamCard { background-color: #382E26 !important; }
-    body.dark-mode .bg-white\/80 { background-color: #3E332B !important; }
-    body.dark-mode .bg-beigeBg,
-    body.dark-mode .bg-accentSoft\/60 { background-color: #463A30 !important; }
-    body.dark-mode .bg-accentSoft { background-color: #55473B !important; }
-    body.dark-mode .border-softBorder { border-color: #5A4B3F !important; }
-    body.dark-mode .border-accentDark\/40 { border-color: rgba(226, 199, 173, 0.55) !important; }
-    body.dark-mode .text-warmText { color: #FBF6F0 !important; }
-    body.dark-mode .text-mutedText { color: #D3C5B8 !important; }
-    body.dark-mode .text-accentDark { color: #F0DAC4 !important; }
-    body.dark-mode .ring-accentDark { --tw-ring-color: #F0DAC4 !important; }
-    body.dark-mode .note-dot { background: rgba(251, 246, 240, 0.9); }
   </style>
 </head>
 <body class="min-h-screen flex flex-col items-center pb-24 sm:pb-10">
@@ -185,11 +170,6 @@
         <!-- Przełącznik kształtu: Kwadraty / Kółka -->
         <button id="toggleShapeBtn" title="Zmień kształt pikseli" class="w-10 h-10 rounded-2xl bg-white border border-softBorder text-warmText shadow-soft hover:bg-creamCard transition active:scale-95 flex items-center justify-center">
           <span id="shapeIconWrap" class="flex items-center justify-center"></span>
-        </button>
-
-        <!-- Przełącznik motywu: Jasny / Ciemny -->
-        <button id="headerDarkModeBtn" title="Zmień motyw (jasny / ciemny)" class="w-10 h-10 rounded-2xl bg-white border border-softBorder text-warmText shadow-soft hover:bg-creamCard transition active:scale-95 flex items-center justify-center">
-          <span id="themeIconWrap" class="flex items-center justify-center"></span>
         </button>
 
         <!-- Kolejność dzienników -->
@@ -645,18 +625,24 @@
     ];
 
     const PRESET_PALETTES = [
-      { name: 'Pastelowy Nastrój', colors: ['#A8D5BA', '#CBE8D6', '#F9E7A8', '#F4C5A3', '#F2A7A7'] },
-      { name: 'Słodki Beż', colors: ['#B9987A', '#D1B89E', '#E3D1BD', '#EDE2D5', '#F7F1EA'] },
-      { name: 'Lawenda i Błękit', colors: ['#A7C7E7', '#C5D8F1', '#D6CDEA', '#E9D8EE', '#F4C2C2'] },
-      { name: 'Matcha', colors: ['#5B7B58', '#7FA07A', '#A8C3A0', '#CFE0C8', '#E9F2E5'] },
-      { name: 'Zachód Słońca', colors: ['#E07A5F', '#F2A679', '#F6C992', '#FBE3B5', '#F4D3D3'] },
-      { name: 'Morska Bryza', colors: ['#5D9CA4', '#84B8BD', '#AED3D6', '#CFE6E8', '#EAF4F4'] },
-      { name: 'Jagodowy', colors: ['#8E6B8A', '#B191AD', '#CFB8CD', '#E6D6E4', '#F5ECF4'] },
-      { name: 'Jesienne Liście', colors: ['#A45A3D', '#C97E56', '#E0A472', '#ECC8A1', '#F5E4D0'] },
-      { name: 'Pudrowy Róż', colors: ['#D48C9C', '#E4ACB8', '#F0C9D2', '#F7DEE4', '#FCF0F3'] },
-      { name: 'Cytrusy', colors: ['#D9A05B', '#EBC170', '#F5D98E', '#FBF0B8', '#FCF8DC'] },
-      { name: 'Nordycki Szary', colors: ['#6E7A82', '#94A0A8', '#B7C0C6', '#D6DCE0', '#ECEFF1'] },
-      { name: 'Kawa z Mlekiem', colors: ['#6F4E37', '#8F6F57', '#B59B86', '#D6C3B4', '#EDE3DA'] }
+      { name: 'Pastelowy Nastrój', colors: ['#F2A7A7', '#F4C5A3', '#F9E7A8', '#CBE8D6', '#A8D5BA'] },
+      { name: 'Słodki Beż', colors: ['#F7F1EA', '#EDE2D5', '#E3D1BD', '#D1B89E', '#B9987A'] },
+      { name: 'Lawenda i Błękit', colors: ['#F4C2C2', '#E9D8EE', '#D6CDEA', '#C5D8F1', '#A7C7E7'] },
+      { name: 'Matcha', colors: ['#E9F2E5', '#CFE0C8', '#A8C3A0', '#7FA07A', '#5B7B58'] },
+      { name: 'Zachód Słońca', colors: ['#FBE3B5', '#F6C992', '#F4D3D3', '#F2A679', '#E07A5F'] },
+      { name: 'Morska Bryza', colors: ['#EAF4F4', '#CFE6E8', '#AED3D6', '#84B8BD', '#5D9CA4'] },
+      { name: 'Jagodowy', colors: ['#F5ECF4', '#E6D6E4', '#CFB8CD', '#B191AD', '#8E6B8A'] },
+      { name: 'Jesienne Liście', colors: ['#F5E4D0', '#ECC8A1', '#E0A472', '#C97E56', '#A45A3D'] },
+      { name: 'Pudrowy Róż', colors: ['#FCF0F3', '#F7DEE4', '#F0C9D2', '#E4ACB8', '#D48C9C'] },
+      { name: 'Cytrusy', colors: ['#FCF8DC', '#FBF0B8', '#F5D98E', '#EBC170', '#D9A05B'] },
+      { name: 'Nordycki Szary', colors: ['#ECEFF1', '#D6DCE0', '#B7C0C6', '#94A0A8', '#6E7A82'] },
+      { name: 'Kawa z Mlekiem', colors: ['#EDE3DA', '#D6C3B4', '#B59B86', '#8F6F57', '#6F4E37'] },
+      { name: 'Pistacja', colors: ['#F1F7E9', '#DCECC9', '#C0DDA4', '#9BC57C', '#78A35A'] },
+      { name: 'Brzoskwinia', colors: ['#FFF1E6', '#FDE2CC', '#F9C7A3', '#F2A578', '#E28252'] },
+      { name: 'Szałwia', colors: ['#EFF3EE', '#DCE4DA', '#C0CEBC', '#9CB197', '#788E73'] },
+      { name: 'Błękit Nieba', colors: ['#EDF6FC', '#D3E8F7', '#B1D6F0', '#87BDE4', '#5D9FD0'] },
+      { name: 'Śliwka', colors: ['#F4ECF2', '#E4D2DF', '#CEB0C7', '#B288A8', '#8E5F83'] },
+      { name: 'Terrakota', colors: ['#F7EAE4', '#ECD1C5', '#DFB09C', '#CC8B71', '#B3664A'] }
     ];
 
     let YEAR = 2027;
@@ -814,7 +800,6 @@
     function createDefaultState() {
       return {
         shape: 'square',
-        darkMode: false,
         activeJournalId: 'mood',
         statOrder: DEFAULT_STAT_ORDER.map(s => s.id),
         journals: [
@@ -927,13 +912,6 @@
       iconWrap.innerHTML = state.shape === 'circle'
         ? `<i data-lucide="circle" class="w-4 h-4"></i>`
         : `<i data-lucide="square" class="w-4 h-4"></i>`;
-
-      const themeWrap = document.getElementById('themeIconWrap');
-      if (themeWrap) {
-        themeWrap.innerHTML = state.darkMode
-          ? `<i data-lucide="sun" class="w-4 h-4"></i>`
-          : `<i data-lucide="moon" class="w-4 h-4"></i>`;
-      }
 
       // Legenda / szybki pędzel
       const legend = document.getElementById('legendContainer');
@@ -1052,15 +1030,14 @@
 
     // Statystyki
     function getChartTheme() {
-      const dark = !!state.darkMode;
       return {
-        tickColor: dark ? '#E8DDD2' : '#7D7066',
-        gridColor: dark ? 'rgba(232,221,210,0.22)' : 'rgba(125,112,102,0.16)',
+        tickColor: '#7D7066',
+        gridColor: 'rgba(125,112,102,0.16)',
         tooltip: {
-          backgroundColor: dark ? '#382E26' : '#FFFDF9',
-          titleColor: dark ? '#FBF6F0' : '#3B2C22',
-          bodyColor: dark ? '#EFE5DA' : '#5E493A',
-          borderColor: dark ? '#5A4B3F' : '#EDE6DC',
+          backgroundColor: '#FFFDF9',
+          titleColor: '#3B2C22',
+          bodyColor: '#5E493A',
+          borderColor: '#EDE6DC',
           borderWidth: 1,
           padding: 10,
           cornerRadius: 12,
@@ -1086,42 +1063,388 @@
         activeBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
       }
     }
+
+    function setStatTab(tabId) {
+      currentStatTab = tabId;
+      renderStatTabs();
+      renderStatsView();
+    }
+
+    function renderStatsView() {
+      const panelMap = {
+        overview: 'statPanelOverview',
+        donut: 'statPanelDonut',
+        weekday: 'statPanelWeekday',
+        trend: 'statPanelTrend',
+        byKey: 'statPanelByKey',
+        sum: 'statPanelSum',
+        summaryAll: 'statPanelSummaryAll'
+      };
+      Object.entries(panelMap).forEach(([id, elId]) => {
+        const el = document.getElementById(elId);
+        if (el) el.classList.toggle('hidden', currentStatTab !== id);
+      });
+
+      const journal = getActiveJournal();
+      if (currentStatTab === 'overview') renderStatOverview(journal);
+      else if (currentStatTab === 'donut') renderStatDonut(journal);
+      else if (currentStatTab === 'weekday') renderStatWeekday(journal);
+      else if (currentStatTab === 'trend') renderStatTrend(journal);
+      else if (currentStatTab === 'byKey') renderStatByKey(journal);
+      else if (currentStatTab === 'sum') renderStatSum(journal);
+      else if (currentStatTab === 'summaryAll') renderStatSummaryAll();
+    }
+
+    function renderStatOverview(journal) {
+      const entries = getYearEntries(journal);
+      const shapeCls = getShapeClass();
+      const counts = {};
+      journal.keys.forEach(k => counts[k.id] = 0);
+      Object.values(entries).forEach(v => { if (counts[v] !== undefined) counts[v]++; });
+
+      const dim = getDaysInMonth(YEAR);
+      const daysInYear = dim.reduce((a, b) => a + b, 0);
+      const total = Object.values(counts).reduce((a, b) => a + b, 0);
+
+      document.getElementById('overviewCountsGrid').innerHTML = journal.keys.map(k => {
+        const c = counts[k.id] || 0;
+        const pct = total ? Math.round((c / total) * 100) : 0;
+        return `<div class="rounded-2xl bg-beigeBg border border-softBorder p-3 flex flex-col gap-1">
+          <div class="flex items-center gap-1.5 text-xs font-semibold text-warmText truncate"><span class="w-3 h-3 shrink-0 ${shapeCls}" style="background:${k.color}"></span><span class="truncate">${k.label}</span></div>
+          <div class="flex items-baseline justify-between"><span class="text-lg font-bold text-warmText">${formatNumberPL(c)}</span><span class="text-[11px] text-mutedText">${pct}%</span></div>
+        </div>`;
+      }).join('');
+
+      document.getElementById('overviewTotalDays').textContent = `${formatNumberPL(total)} / ${daysInYear}`;
+
+      let longest = 0, cur = 0;
+      const keyLongest = {}, keyCur = {};
+      journal.keys.forEach(k => { keyLongest[k.id] = 0; keyCur[k.id] = 0; });
+
+      for (let m = 0; m < 12; m++) {
+        for (let d = 1; d <= dim[m]; d++) {
+          const dk = dateKey(YEAR, m, d);
+          const v = entries[dk];
+          if (v) { cur++; if (cur > longest) longest = cur; } else { cur = 0; }
+          journal.keys.forEach(k => {
+            if (v === k.id) { keyCur[k.id]++; if (keyCur[k.id] > keyLongest[k.id]) keyLongest[k.id] = keyCur[k.id]; }
+            else { keyCur[k.id] = 0; }
+          });
+        }
+      }
+
+      document.getElementById('overviewLongestStreak').textContent = `${longest} dni`;
+      document.getElementById('overviewKeyStreaks').innerHTML = journal.keys.map(k =>
+        `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-softBorder text-[11px] font-semibold text-warmText"><span class="w-2.5 h-2.5 ${shapeCls}" style="background:${k.color}"></span>${k.label}: ${keyLongest[k.id]}</span>`
+      ).join('');
+    }
+
+    function renderStatDonut(journal) {
+      destroyChart('donut');
+      const entries = getYearEntries(journal);
+      const shapeCls = getShapeClass();
+      const counts = journal.keys.map(k => Object.values(entries).filter(v => v === k.id).length);
+      const total = counts.reduce((a, b) => a + b, 0);
+      const emptyMsg = document.getElementById('donutEmptyMsg');
+      const canvas = document.getElementById('donutChart');
+      const legend = document.getElementById('donutLegend');
+
+      if (!total) {
+        emptyMsg.classList.remove('hidden');
+        canvas.classList.add('opacity-0');
+        legend.innerHTML = '';
+        return;
+      }
+      emptyMsg.classList.add('hidden');
+      canvas.classList.remove('opacity-0');
+
+      const theme = getChartTheme();
+      charts.donut = new Chart(canvas.getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels: journal.keys.map(k => k.label),
+          datasets: [{ data: counts, backgroundColor: journal.keys.map(k => k.color), borderWidth: 2, borderColor: '#FFFDF9' }]
+        },
+        options: {
+          devicePixelRatio: Math.max(window.devicePixelRatio || 2, 2),
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: {
+            legend: { display: false },
+            tooltip: { ...theme.tooltip, callbacks: { label: (ctx) => `${ctx.label}: ${formatNumberPL(ctx.parsed)} (${Math.round((ctx.parsed / total) * 100)}%)` } }
+          }
+        }
+      });
+
+      legend.innerHTML = journal.keys.map((k, i) => {
+        const pct = Math.round((counts[i] / total) * 100);
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-beigeBg border border-softBorder text-xs font-semibold text-warmText"><span class="w-2.5 h-2.5 ${shapeCls}" style="background:${k.color}"></span>${k.label} (${pct}%)</span>`;
+      }).join('');
+    }
+
+    function renderStatWeekday(journal) {
+      const sel = document.getElementById('weekdaySelector');
+      sel.innerHTML = WEEKDAYS_SHORT.map((wd, i) =>
+        `<button type="button" onclick="activeWeekday=${i}; renderStatWeekday(getActiveJournal())" class="flex-1 py-1.5 rounded-xl text-xs font-semibold transition ${activeWeekday === i ? 'bg-white text-warmText shadow-sm' : 'text-mutedText'}">${wd}</button>`
+      ).join('');
+
+      destroyChart('weekday');
+      const entries = getYearEntries(journal);
+      const counts = journal.keys.map(() => 0);
+      Object.entries(entries).forEach(([dk, val]) => {
+        const [y, m, d] = dk.split('-').map(Number);
+        const wd = (new Date(y, m - 1, d).getDay() + 6) % 7;
+        if (wd === activeWeekday) {
+          const idx = journal.keys.findIndex(k => k.id === val);
+          if (idx >= 0) counts[idx]++;
+        }
+      });
+
+      const theme = getChartTheme();
+      const canvas = document.getElementById('weekdayChart');
+      charts.weekday = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: journal.keys.map(k => k.label),
+          datasets: [{ data: counts, backgroundColor: journal.keys.map(k => k.color), borderRadius: 8, borderSkipped: false, maxBarThickness: 36 }]
+        },
+        options: {
+          devicePixelRatio: Math.max(window.devicePixelRatio || 2, 2),
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false }, tooltip: theme.tooltip },
+          scales: {
+            x: { grid: { display: false }, border: { display: false }, ticks: { color: theme.tickColor, font: { size: 11, weight: '600' } } },
+            y: { beginAtZero: true, border: { display: false }, grid: { color: theme.gridColor, lineWidth: 0.75 }, ticks: { precision: 0, color: theme.tickColor, font: { size: 11 } } }
+          }
+        }
+      });
+    }
+
+    function renderStatTrend(journal) {
+      destroyChart('trend');
+      const entries = getYearEntries(journal);
+      const shapeCls = getShapeClass();
+      const datasets = journal.keys.map(k => {
+        const monthly = Array(12).fill(0);
+        Object.entries(entries).forEach(([dk, val]) => {
+          if (val === k.id) monthly[Number(dk.split('-')[1]) - 1]++;
+        });
+        const data = trendMode === 'cumulative'
+          ? monthly.reduce((acc, v, i) => { acc.push((acc[i - 1] || 0) + v); return acc; }, [])
+          : monthly;
+        return {
+          label: k.label,
+          data,
+          borderColor: k.color,
+          backgroundColor: k.color,
+          tension: 0.35,
+          borderWidth: 1.75,
+          pointRadius: 2.5,
+          pointHoverRadius: 5,
+          fill: false
+        };
+      });
+
+      const theme = getChartTheme();
+      const canvas = document.getElementById('trendChart');
+      charts.trend = new Chart(canvas.getContext('2d'), {
+        type: 'line',
+        data: { labels: MONTHS_SHORT, datasets },
+        options: {
+          devicePixelRatio: Math.max(window.devicePixelRatio || 2, 2),
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              ...theme.tooltip,
+              callbacks: {
+                title: (items) => items?.length ? (MONTHS_NOM[items[0].dataIndex] || items[0].label) : ''
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, border: { display: false }, ticks: { color: theme.tickColor, font: { size: 11, weight: '600' } } },
+            y: { beginAtZero: true, border: { display: false }, grid: { color: theme.gridColor, lineWidth: 0.75 }, ticks: { precision: 0, color: theme.tickColor, font: { size: 11 } } }
+          }
+        }
+      });
+
+      document.getElementById('trendLegend').innerHTML = journal.keys.map(k =>
+        `<span class="inline-flex items-center gap-1.5 text-xs font-semibold text-warmText"><span class="w-2.5 h-2.5 ${shapeCls}" style="background:${k.color}"></span>${k.label}</span>`
+      ).join('');
+    }
+
+    function renderStatByKey(journal) {
+      if (!activeByKeyId || !journal.keys.some(k => k.id === activeByKeyId)) {
+        activeByKeyId = journal.keys[0]?.id || null;
+      }
+      const shapeCls = getShapeClass();
+      document.getElementById('byKeyPills').innerHTML = journal.keys.map(k =>
+        `<button type="button" onclick="activeByKeyId='${k.id}'; renderStatByKey(getActiveJournal())" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold transition ${activeByKeyId === k.id ? 'border-accentDark bg-beigeBg text-warmText' : 'border-softBorder bg-white text-mutedText'}"><span class="w-2.5 h-2.5 ${shapeCls}" style="background:${k.color}"></span>${k.label}</button>`
+      ).join('');
+
+      destroyChart('byKey');
+      const activeKey = journal.keys.find(k => k.id === activeByKeyId);
+      const canvas = document.getElementById('byKeyChart');
+      if (!activeKey || !canvas) return;
+
+      const entries = getYearEntries(journal);
+      const monthly = Array(12).fill(0);
+      Object.entries(entries).forEach(([dk, val]) => {
+        if (val === activeKey.id) monthly[Number(dk.split('-')[1]) - 1]++;
+      });
+
+      const theme = getChartTheme();
+      charts.byKey = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: { labels: MONTHS_SHORT, datasets: [{ label: activeKey.label, data: monthly, backgroundColor: activeKey.color, borderRadius: 8, borderSkipped: false, maxBarThickness: 28 }] },
+        options: {
+          devicePixelRatio: Math.max(window.devicePixelRatio || 2, 2),
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              ...theme.tooltip,
+              callbacks: {
+                title: (items) => items?.length ? (MONTHS_NOM[items[0].dataIndex] || items[0].label) : ''
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, border: { display: false }, ticks: { color: theme.tickColor, font: { size: 11, weight: '600' } } },
+            y: { beginAtZero: true, border: { display: false }, grid: { color: theme.gridColor, lineWidth: 0.75 }, ticks: { precision: 0, color: theme.tickColor, font: { size: 11 } } }
+          }
+        }
+      });
+    }
+
+    function renderStatSum(journal) {
+      destroyChart('sum');
+      const entries = getYearEntries(journal);
+      const keyValMap = {};
+      let hasNumeric = false;
+      journal.keys.forEach(k => {
+        const n = parseNumericValue(k.label);
+        if (n !== null) { keyValMap[k.id] = n; hasNumeric = true; }
+      });
+
+      const emptyMsg = document.getElementById('sumEmptyMsg');
+      const cardsWrap = document.getElementById('sumCardsWrap');
+      const canvas = document.getElementById('sumChart');
+      if (!hasNumeric) {
+        emptyMsg.classList.remove('hidden');
+        cardsWrap.innerHTML = '';
+        canvas.classList.add('hidden');
+        return;
+      }
+      emptyMsg.classList.add('hidden');
+      canvas.classList.remove('hidden');
+
+      const monthly = Array(12).fill(0);
+      let total = 0, days = 0;
+      Object.entries(entries).forEach(([dk, val]) => {
+        if (keyValMap[val] !== undefined) {
+          const n = keyValMap[val];
+          monthly[Number(dk.split('-')[1]) - 1] += n;
+          total += n;
+          days++;
+        }
+      });
+      const avg = days ? Math.round(total / days) : 0;
+
+      cardsWrap.innerHTML = `
+        <div class="rounded-2xl bg-beigeBg border border-softBorder p-3.5 text-center"><p class="text-[11px] font-semibold text-mutedText">Łączna suma (${YEAR})</p><p class="text-xl font-bold text-warmText mt-0.5">${formatNumberPL(total)}</p></div>
+        <div class="rounded-2xl bg-beigeBg border border-softBorder p-3.5 text-center"><p class="text-[11px] font-semibold text-mutedText">Średnia na dzień</p><p class="text-xl font-bold text-warmText mt-0.5">${formatNumberPL(avg)}</p></div>
+      `;
+
+      const theme = getChartTheme();
+      charts.sum = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: { labels: MONTHS_SHORT, datasets: [{ label: 'Suma', data: monthly, backgroundColor: journal.keys[journal.keys.length - 1]?.color || '#A8D5BA', borderRadius: 8, borderSkipped: false, maxBarThickness: 28 }] },
+        options: {
+          devicePixelRatio: Math.max(window.devicePixelRatio || 2, 2),
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              ...theme.tooltip,
+              callbacks: {
+                title: (items) => items?.length ? (MONTHS_NOM[items[0].dataIndex] || items[0].label) : '',
+                label: (ctx) => `${formatNumberPL(ctx.parsed.y)}`
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, border: { display: false }, ticks: { color: theme.tickColor, font: { size: 11, weight: '600' } } },
+            y: { beginAtZero: true, border: { display: false }, grid: { color: theme.gridColor, lineWidth: 0.75 }, ticks: { color: theme.tickColor, font: { size: 11 }, callback: (v) => formatNumberPL(v) } }
+          }
+        }
+      });
+    }
+
+    function renderStatSummaryAll() {
+      const dim = getDaysInMonth(YEAR);
+      const daysInYear = dim.reduce((a, b) => a + b, 0);
+      const shapeCls = getShapeClass();
+      document.getElementById('summaryAllTotalBadge').textContent = `${state.journals.length} dzienników`;
+      document.getElementById('summaryAllList').innerHTML = state.journals.map(j => {
+        const entries = getYearEntries(j);
+        const total = Object.keys(entries).length;
+        const pct = Math.round((total / daysInYear) * 100);
+        const bar = j.keys.map(k => {
+          const c = Object.values(entries).filter(v => v === k.id).length;
+          if (!c || !total) return '';
+          return `<div title="${k.label}: ${c}" style="width:${(c / total) * 100}%; background:${k.color}" class="h-full"></div>`;
+        }).join('');
+        return `<div class="rounded-2xl bg-beigeBg border border-softBorder p-3.5 space-y-2">
+          <div class="flex items-center justify-between text-xs font-bold text-warmText"><span>${j.name}</span><span class="text-mutedText">${formatNumberPL(total)} / ${daysInYear} (${pct}%)</span></div>
+          <div class="w-full h-3 rounded-full bg-white overflow-hidden flex border border-softBorder">${bar}</div>
+          <div class="flex flex-wrap gap-2">${j.keys.map(k => `<span class="inline-flex items-center gap-1 text-[10px] text-mutedText"><span class="w-2 h-2 ${shapeCls}" style="background:${k.color}"></span>${k.label}: ${Object.values(entries).filter(v => v === k.id).length}</span>`).join('')}</div>
+        </div>`;
+      }).join('');
+    }
+
     function drawSingleJournalYear(ctx, journal, x0, y0, w, h) {
-      const dark = !!state.darkMode;
-      const textMain = dark ? '#FBF6F0' : '#3B2C22';
-      const textMuted = dark ? '#D3C5B8' : '#7D7066';
-      const emptyColor = dark ? '#463A30' : '#EFEAE2';
+      const textMain = '#3B2C22';
+      const textMuted = '#7D7066';
+      const emptyColor = '#EFEAE2';
       const dim = getDaysInMonth(YEAR);
 
       ctx.fillStyle = textMain;
-      ctx.font = '600 42px "Fraunces", Georgia, serif';
+      ctx.font = '600 44px "Fraunces", Georgia, serif';
       ctx.textAlign = 'center';
-      ctx.fillText(journal.name, x0 + w / 2, y0 + 44);
+      ctx.fillText(journal.name, x0 + w / 2, y0 + 46);
 
-      const gridTop = y0 + 95;
-      const labelW = 48;
       const gap = 8;
-      const cell = Math.min(Math.floor((w - labelW - gap * 11 - 40) / 12), 36);
+      const labelW = 48;
+      const cell = Math.min(Math.floor((w - labelW - gap * 11) / 12), Math.floor((h - 210 - gap * 30) / 31));
       const gridW = labelW + 12 * cell + 11 * gap;
-      const sx = x0 + (w - gridW) / 2;
+      const gridLeft = x0 + (w - gridW) / 2;
+      const gridTop = y0 + 110;
 
       ctx.fillStyle = textMuted;
       ctx.font = '600 20px "Plus Jakarta Sans", sans-serif';
-      const letters = ['S', 'L', 'M', 'K', 'M', 'C', 'L', 'S', 'W', 'P', 'L', 'G'];
-      letters.forEach((l, m) => {
-        ctx.fillText(l, sx + labelW + m * (cell + gap) + cell / 2, gridTop - 16);
-      });
+      ctx.textAlign = 'center';
+      for (let m = 0; m < 12; m++) {
+        ctx.fillText(MONTHS_NOM[m][0], gridLeft + labelW + m * (cell + gap) + cell / 2, gridTop - 16);
+      }
 
-      const r = state.shape === 'circle' ? cell / 2 : Math.max(6, Math.floor(cell * 0.2));
+      const r = state.shape === 'circle' ? cell / 2 : Math.max(6, Math.floor(cell * 0.18));
       for (let d = 1; d <= 31; d++) {
         const cy = gridTop + (d - 1) * (cell + gap);
         ctx.fillStyle = textMuted;
         ctx.font = '600 18px "Plus Jakarta Sans", sans-serif';
         ctx.textAlign = 'right';
-        ctx.fillText(String(d), sx + labelW - 12, cy + cell / 2 + 6);
+        ctx.fillText(String(d), gridLeft + labelW - 12, cy + cell / 2 + 6);
+
         for (let m = 0; m < 12; m++) {
           if (d > dim[m]) continue;
-          const cx = sx + labelW + m * (cell + gap);
+          const cx = gridLeft + labelW + m * (cell + gap);
           const dk = dateKey(YEAR, m, d);
           const kObj = journal.entries?.[dk] ? journal.keys.find(k => k.id === journal.entries[dk]) : null;
           ctx.fillStyle = kObj ? kObj.color : emptyColor;
@@ -1147,10 +1470,9 @@
     }
 
     function drawSingleJournalMonth(ctx, journal, m, x0, y0, w, h) {
-      const dark = !!state.darkMode;
-      const textMain = dark ? '#FBF6F0' : '#3B2C22';
-      const textMuted = dark ? '#D3C5B8' : '#7D7066';
-      const emptyColor = dark ? '#463A30' : '#EFEAE2';
+      const textMain = '#3B2C22';
+      const textMuted = '#7D7066';
+      const emptyColor = '#EFEAE2';
       const dim = getDaysInMonth(YEAR);
 
       ctx.fillStyle = textMain;
@@ -1207,9 +1529,8 @@
 
     function exportSummaryAsPng(all = false) {
       const scale = 2; // Bardzo wysoka rozdzielczość (ostrzejszy tekst i kafelki)
-      const dark = !!state.darkMode;
-      const bg = dark ? '#2A221C' : '#FAF7F2';
-      const textMain = dark ? '#FBF6F0' : '#3B2C22';
+      const bg = '#FAF7F2';
+      const textMain = '#3B2C22';
 
       const canvas = document.createElement('canvas');
       const ctx = canvas.getContext('2d');
@@ -1396,11 +1717,11 @@
     }
 
     function renderAll() {
-      document.body.classList.toggle('dark-mode', !!state.darkMode);
       renderViewSwitchers();
       renderJournalTabs();
       renderGridView();
       if (typeof renderStatTabs === 'function') renderStatTabs();
+      if (currentView === 'stats' && typeof renderStatsView === 'function') renderStatsView();
       lucide.createIcons();
     }
 
@@ -1506,12 +1827,6 @@
       renderAll();
     });
 
-    document.getElementById('headerDarkModeBtn').addEventListener('click', () => {
-      state.darkMode = !state.darkMode;
-      saveState();
-      renderAll();
-    });
-
     document.getElementById('gridModeYearBtn').addEventListener('click', () => {
       gridMode = 'year';
       renderGridView();
@@ -1533,6 +1848,10 @@
       btn.addEventListener('click', () => {
         currentView = btn.dataset.view;
         renderViewSwitchers();
+        if (currentView === 'stats') {
+          renderStatTabs();
+          renderStatsView();
+        }
       });
     });
 
@@ -1554,6 +1873,200 @@
       saveState();
       renderGridView();
       hideModal('dayModal');
+    });
+
+    // ==================== EDYCJA I TWORZENIE DZIENNIKA ====================
+    let editorDraftKeys = [];
+
+    function renderPresetPalettes() {
+      const wrap = document.getElementById('presetPalettesContainer');
+      if (!wrap) return;
+      wrap.innerHTML = PRESET_PALETTES.map((p, idx) => `
+        <button type="button" onclick="applyPresetPalette(${idx})" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-beigeBg border border-softBorder hover:bg-accentSoft/60 transition text-[11px] font-medium text-warmText">
+          <span class="flex -space-x-1">
+            ${p.colors.slice(0, 4).map(c => `<span class="w-3 h-3 rounded-full border border-white" style="background:${c}"></span>`).join('')}
+          </span>
+          <span>${p.name}</span>
+        </button>
+      `).join('');
+    }
+
+    function applyPresetPalette(idx) {
+      const p = PRESET_PALETTES[idx];
+      if (!p) return;
+      editorDraftKeys.forEach((k, i) => {
+        k.color = p.colors[i % p.colors.length];
+      });
+      renderEditorKeys();
+    }
+
+    function renderEditorKeys() {
+      const list = document.getElementById('editorKeysList');
+      if (!list) return;
+      list.innerHTML = editorDraftKeys.map((k, idx) => `
+        <div class="flex items-center gap-2">
+          <input type="color" value="${k.color}" onchange="editorDraftKeys[${idx}].color = this.value" class="clean-color-picker w-9 h-9 rounded-xl cursor-pointer shrink-0 border border-softBorder" />
+          <input type="text" value="${(k.label || '').replace(/"/g, '&quot;')}" oninput="editorDraftKeys[${idx}].label = this.value" placeholder="Kategoria ${idx + 1}" class="flex-1 px-3 py-2 rounded-xl bg-beigeBg border border-softBorder text-xs text-warmText focus:outline-none focus:ring-2 focus:ring-inset focus:ring-accentDark/30" />
+          <button type="button" onclick="removeKeyRow(${idx})" title="Usuń kategorię" class="p-2 rounded-xl text-mutedText hover:text-[#B85C5C] hover:bg-[#FDF1F1] transition ${editorDraftKeys.length <= 1 ? 'opacity-30 pointer-events-none' : ''}">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function removeKeyRow(idx) {
+      if (editorDraftKeys.length <= 1) return;
+      editorDraftKeys.splice(idx, 1);
+      renderEditorKeys();
+    }
+
+    function openJournalEditor(journalId = null) {
+      editingJournalId = journalId;
+      const isNew = !journalId;
+      document.getElementById('editorModalTitle').textContent = isNew ? 'Nowy dziennik' : 'Edytuj dziennik';
+      document.getElementById('deleteJournalBtn').classList.toggle('hidden', isNew || state.journals.length <= 1);
+
+      if (isNew) {
+        document.getElementById('editorJournalName').value = '';
+        const palette = PRESET_PALETTES[0].colors;
+        editorDraftKeys = [
+          { id: 'k_' + Date.now() + '_1', label: '', color: palette[0] },
+          { id: 'k_' + Date.now() + '_2', label: '', color: palette[2] },
+          { id: 'k_' + Date.now() + '_3', label: '', color: palette[4] }
+        ];
+      } else {
+        const j = state.journals.find(x => x.id === journalId);
+        if (!j) return;
+        document.getElementById('editorJournalName').value = j.name;
+        editorDraftKeys = j.keys.map(k => ({ ...k }));
+      }
+
+      renderPresetPalettes();
+      renderEditorKeys();
+      showModal('journalEditorModal');
+    }
+
+    document.getElementById('newJournalBtn').addEventListener('click', () => openJournalEditor(null));
+    document.getElementById('editJournalBtn').addEventListener('click', () => openJournalEditor(state.activeJournalId));
+
+    document.getElementById('addKeyRowBtn').addEventListener('click', () => {
+      const fallbackColors = ['#A8D5BA', '#A7C7E7', '#F9E7A8', '#F4C5A3', '#F2A7A7', '#D6CDEA'];
+      editorDraftKeys.push({
+        id: 'k_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        label: '',
+        color: fallbackColors[editorDraftKeys.length % fallbackColors.length]
+      });
+      renderEditorKeys();
+    });
+
+    document.getElementById('saveJournalBtn').addEventListener('click', () => {
+      const name = document.getElementById('editorJournalName').value.trim() || 'Nowy dziennik';
+      const cleanedKeys = editorDraftKeys
+        .map((k, i) => ({
+          id: k.id || ('k_' + Date.now() + '_' + i),
+          label: (k.label || '').trim() || `Kategoria ${i + 1}`,
+          color: k.color || '#A8D5BA'
+        }));
+
+      if (!cleanedKeys.length) return;
+
+      if (!editingJournalId) {
+        const newId = 'j_' + Date.now();
+        state.journals.push({
+          id: newId,
+          name,
+          keys: cleanedKeys,
+          entries: {},
+          notes: {}
+        });
+        state.activeJournalId = newId;
+      } else {
+        const j = state.journals.find(x => x.id === editingJournalId);
+        if (j) {
+          j.name = name;
+          j.keys = cleanedKeys;
+        }
+      }
+
+      saveState();
+      hideModal('journalEditorModal');
+      renderAll();
+    });
+
+    document.getElementById('deleteJournalBtn').addEventListener('click', () => {
+      if (!editingJournalId || state.journals.length <= 1) return;
+      state.journals = state.journals.filter(x => x.id !== editingJournalId);
+      if (state.activeJournalId === editingJournalId) {
+        state.activeJournalId = state.journals[0].id;
+      }
+      saveState();
+      hideModal('journalEditorModal');
+      renderAll();
+    });
+
+    // ==================== KOLEJNOŚĆ DZIENNIKÓW I STATYSTYK ====================
+    function openOrderModal() {
+      orderTab = 'journals';
+      updateOrderModalTabs();
+      renderOrderList();
+      showModal('orderModal');
+    }
+
+    function updateOrderModalTabs() {
+      const tj = document.getElementById('orderTabJournals');
+      const ts = document.getElementById('orderTabStats');
+      tj.className = `flex-1 py-2 rounded-xl text-xs font-semibold transition ${orderTab === 'journals' ? 'bg-white text-warmText shadow-sm' : 'text-mutedText'}`;
+      ts.className = `flex-1 py-2 rounded-xl text-xs font-semibold transition ${orderTab === 'stats' ? 'bg-white text-warmText shadow-sm' : 'text-mutedText'}`;
+    }
+
+    function renderOrderList() {
+      const wrap = document.getElementById('orderListContainer');
+      if (!wrap) return;
+      const items = orderTab === 'journals'
+        ? state.journals.map(j => ({ id: j.id, label: j.name }))
+        : state.statOrder.map(id => {
+            const found = DEFAULT_STAT_ORDER.find(s => s.id === id);
+            return found ? { id: found.id, label: found.label } : null;
+          }).filter(Boolean);
+
+      wrap.innerHTML = items.map((item, idx) => `
+        <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-beigeBg border border-softBorder">
+          <span class="text-xs font-semibold text-warmText truncate">${item.label}</span>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="moveOrderItem(${idx}, -1)" class="w-7 h-7 rounded-lg bg-white border border-softBorder text-warmText hover:bg-accentSoft/60 flex items-center justify-center transition ${idx === 0 ? 'opacity-30 pointer-events-none' : ''}">
+              <i data-lucide="chevron-up" class="w-4 h-4"></i>
+            </button>
+            <button type="button" onclick="moveOrderItem(${idx}, 1)" class="w-7 h-7 rounded-lg bg-white border border-softBorder text-warmText hover:bg-accentSoft/60 flex items-center justify-center transition ${idx === items.length - 1 ? 'opacity-30 pointer-events-none' : ''}">
+              <i data-lucide="chevron-down" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function moveOrderItem(idx, dir) {
+      const list = orderTab === 'journals' ? state.journals : state.statOrder;
+      const target = idx + dir;
+      if (target < 0 || target >= list.length) return;
+      const [moved] = list.splice(idx, 1);
+      list.splice(target, 0, moved);
+      saveState();
+      renderOrderList();
+      renderAll();
+    }
+
+    document.getElementById('openOrderModalBtn').addEventListener('click', openOrderModal);
+    document.getElementById('orderTabJournals').addEventListener('click', () => {
+      orderTab = 'journals';
+      updateOrderModalTabs();
+      renderOrderList();
+    });
+    document.getElementById('orderTabStats').addEventListener('click', () => {
+      orderTab = 'stats';
+      updateOrderModalTabs();
+      renderOrderList();
     });
 
     window.addEventListener('DOMContentLoaded', () => {
