@@ -124,13 +124,18 @@
 
       <div class="flex items-center gap-1.5">
         <!-- Przełącznik kształtu: Kwadraty / Kółka -->
-        <button id="toggleShapeBtn" title="Zmień kształt pikseli" class="p-2.5 rounded-2xl bg-white border border-softBorder text-warmText shadow-soft hover:bg-creamCard transition active:scale-95 flex items-center gap-1.5">
-          <span id="shapeIconWrap"></span>
+        <button id="toggleShapeBtn" title="Zmień kształt pikseli" class="w-10 h-10 rounded-2xl bg-white border border-softBorder text-warmText shadow-soft hover:bg-creamCard transition active:scale-95 flex items-center justify-center">
+          <span id="shapeIconWrap" class="flex items-center justify-center"></span>
+        </button>
+
+        <!-- Kolejność dzienników -->
+        <button id="openOrderModalBtn" title="Zmień kolejność dzienników" class="w-10 h-10 rounded-2xl bg-white border border-softBorder text-warmText shadow-soft hover:bg-creamCard transition active:scale-95 flex items-center justify-center">
+          <i data-lucide="arrow-up-down" class="w-5 h-5"></i>
         </button>
 
         <!-- Kopia i Chmura -->
-        <button id="openCloudModalBtn" title="Zarządzaj kolejnością, kopią i chmurą" class="p-2.5 rounded-2xl bg-white border border-softBorder text-warmText shadow-soft hover:bg-creamCard transition active:scale-95 flex items-center gap-1">
-          <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-[#D9C7B8]"></span>
+        <button id="openCloudModalBtn" title="Zarządzaj kopią i chmurą" class="relative w-10 h-10 rounded-2xl bg-white border border-softBorder text-warmText shadow-soft hover:bg-creamCard transition active:scale-95 flex items-center justify-center">
+          <span id="cloudStatusDot" class="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#D9C7B8]"></span>
           <i data-lucide="cloud" class="w-5 h-5"></i>
         </button>
       </div>
@@ -139,10 +144,6 @@
     <!-- ZAKŁADKI DZIENNIKÓW (PILL TABS) -->
     <nav class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-3">
       <div id="journalTabsContainer" class="flex items-center gap-2"></div>
-      <button id="openOrderModalBtn" title="Zmień kolejność dzienników" class="shrink-0 flex items-center gap-1 px-3 py-2 rounded-full bg-white border border-softBorder text-mutedText text-xs font-semibold hover:text-warmText hover:bg-creamCard transition active:scale-95">
-        <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i>
-        Kolejność
-      </button>
       <button id="newJournalBtn" class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/80 border border-dashed border-accentDark/40 text-accentDark text-xs font-semibold hover:bg-white transition active:scale-95">
         <i data-lucide="plus" class="w-3.5 h-3.5"></i>
         Nowy dziennik
@@ -168,7 +169,7 @@
       <section class="bg-white rounded-[22px] p-4 shadow-soft border border-softBorder">
         <div class="flex items-center justify-between gap-2 mb-3">
           <div class="flex items-center gap-2">
-            <h2 id="activeJournalTitle" class="text-base font-bold text-warmText">Energetyki</h2>
+            <h2 id="activeJournalTitle" class="text-base font-bold text-warmText">Nastrój</h2>
             <span id="activeJournalUnitBadge" class="hidden text-[11px] font-medium px-2 py-0.5 rounded-full bg-beigeBg text-mutedText"></span>
           </div>
           <div class="flex items-center gap-1.5">
@@ -515,53 +516,6 @@
               { id: 'bad', label: 'Źle', color: '#E08B8B', value: null }
             ],
             entries: {}
-          },
-          {
-            id: 'energetyki',
-            name: 'Energetyki',
-            unit: 'ml',
-            keys: [
-              { id: 'e250', label: '250 ml', color: '#F2D0D0', value: 250 },
-              { id: 'e500', label: '500 ml', color: '#DDA8A8', value: 500 },
-              { id: 'e750', label: '750 ml', color: '#C17D7D', value: 750 },
-              { id: 'e1000', label: '1 L', color: '#8C5353', value: 1000 }
-            ],
-            entries: {}
-          },
-          {
-            id: 'sport',
-            name: 'Sport',
-            unit: '',
-            keys: [
-              { id: 'rower', label: 'Rower', color: '#B7D7C8', value: null },
-              { id: 'bieganie', label: 'Bieganie', color: '#F6C6B2', value: null },
-              { id: 'ciezary', label: 'Ciężary', color: '#D8CBE8', value: null },
-              { id: 'basen', label: 'Basen', color: '#BFD8EC', value: null },
-              { id: 'tenis', label: 'Tenis', color: '#F4E3A8', value: null }
-            ],
-            entries: {}
-          },
-          {
-            id: 'plakanie',
-            name: 'Płakanie',
-            unit: 'raz(y)',
-            keys: [
-              { id: 'c1', label: '1 raz', color: '#D8E6F2', value: 1 },
-              { id: 'c2', label: '2 razy', color: '#B6D0E6', value: 2 },
-              { id: 'c3', label: '3 razy', color: '#8FB4D4', value: 3 },
-              { id: 'c4', label: '4+ razy', color: '#6E95B8', value: 4 }
-            ],
-            entries: {}
-          },
-          {
-            id: 'bole_glowy',
-            name: 'Bóle głowy',
-            unit: '',
-            keys: [
-              { id: 'bol', label: 'Ból głowy', color: '#E8C5B0', value: null },
-              { id: 'migrena', label: 'Migrena', color: '#C98A8A', value: null }
-            ],
-            entries: {}
           }
         ]
       };
@@ -606,15 +560,19 @@
       if (!dot || !modalDot || !txt) return;
 
       if (status === 'connected') {
-        dot.className = 'w-2 h-2 rounded-full bg-[#7FB78A]';
+        dot.className = 'absolute top-2 right-2 w-2 h-2 rounded-full bg-[#7FB78A]';
         modalDot.className = 'w-2.5 h-2.5 rounded-full bg-[#7FB78A]';
         txt.textContent = 'Połączono z chmurą — autozapis aktywny';
       } else if (status === 'saving') {
-        dot.className = 'w-2 h-2 rounded-full bg-[#E5C67E]';
+        dot.className = 'absolute top-2 right-2 w-2 h-2 rounded-full bg-[#E5C67E]';
         modalDot.className = 'w-2.5 h-2.5 rounded-full bg-[#E5C67E]';
         txt.textContent = 'Zapisywanie w chmurze...';
+      } else if (status === 'auth_disabled') {
+        dot.className = 'absolute top-2 right-2 w-2 h-2 rounded-full bg-[#E08B8B]';
+        modalDot.className = 'w-2.5 h-2.5 rounded-full bg-[#E08B8B]';
+        txt.textContent = 'Włącz „Anonymous” w Firebase → Authentication';
       } else {
-        dot.className = 'w-2 h-2 rounded-full bg-[#D9C7B8]';
+        dot.className = 'absolute top-2 right-2 w-2 h-2 rounded-full bg-[#D9C7B8]';
         modalDot.className = 'w-2.5 h-2.5 rounded-full bg-[#D9C7B8]';
         txt.textContent = 'Tryb lokalny (gotowe do synchronizacji)';
       }
@@ -665,30 +623,29 @@
 
     async function initCloudSync() {
       if (!window.__firebaseSDK) return;
-      if (typeof __firebase_config === 'undefined') {
-        updateCloudBadge('local');
-        return;
-      }
+      const firebaseConfig = {
+        apiKey: "AIzaSyApoPOTbV0F4W6kfUE0x9UlOO6GgcKlumA",
+        authDomain: "year-in-pixels-91c8d.firebaseapp.com",
+        projectId: "year-in-pixels-91c8d",
+        storageBucket: "year-in-pixels-91c8d.firebasestorage.app",
+        messagingSenderId: "692140644845",
+        appId: "1:692140644845:web:38027609b81f0acfbfafe4",
+        measurementId: "G-3YK1Q7C4P0"
+      };
 
       try {
         const {
-          initializeApp, getAuth, signInAnonymously, signInWithCustomToken,
+          initializeApp, getAuth, signInAnonymously,
           getFirestore, doc, setDoc, onSnapshot
         } = window.__firebaseSDK;
 
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'year-in-pixels-2027';
-        const firebaseConfig = JSON.parse(__firebase_config);
+        const appId = 'year-in-pixels-2027';
         const app = initializeApp(firebaseConfig);
         cloudDb = getFirestore(app);
         const auth = getAuth(app);
 
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          const cred = await signInWithCustomToken(auth, __initial_auth_token);
-          cloudUser = cred.user;
-        } else {
-          const cred = await signInAnonymously(auth);
-          cloudUser = cred.user;
-        }
+        const cred = await signInAnonymously(auth);
+        cloudUser = cred.user;
 
         if (!cloudUser) return;
 
@@ -725,8 +682,13 @@
           updateCloudBadge('local');
         });
       } catch (err) {
-        console.error('Błąd uruchamiania chmury:', err);
-        updateCloudBadge('local');
+        if (err && err.code === 'auth/configuration-not-found') {
+          console.warn('Firebase Authentication nie jest jeszcze włączone. Włącz metodę „Anonymous” w konsoli Firebase.');
+          updateCloudBadge('auth_disabled');
+        } else {
+          console.error('Błąd uruchamiania chmury:', err);
+          updateCloudBadge('local');
+        }
       }
     }
 
@@ -1495,7 +1457,7 @@
       renderStatTrend(getActiveJournal());
     });
 
-    // Przycisk "Zaznacz dzień" (dzisiaj lub 1 stycznia jeśli przed 2027)
+    // Przycisk "Dziś"
     document.getElementById('todayQuickBtn').addEventListener('click', () => {
       const now = new Date();
       let m = 0, d = 1;
@@ -1524,6 +1486,15 @@
     // Edytor dziennika
     document.getElementById('newJournalBtn').addEventListener('click', () => openJournalEditor('create'));
     document.getElementById('editJournalBtn').addEventListener('click', () => openJournalEditor('edit'));
+    document.getElementById('addKeyRowBtn').addEventListener('click', () => {
+      editorTempKeys.push({
+        id: 'k_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        label: 'Nowy klucz',
+        color: '#E8DFD5',
+        value: null
+      });
+      renderEditorKeysList();
+    });
     document.getElementById('closeEditorModalBtn').addEventListener('click', closeJournalEditor);
     document.getElementById('cancelEditorBtn').addEventListener('click', closeJournalEditor);
     document.getElementById('journalEditorModal').addEventListener('click', (e) => {
