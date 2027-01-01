@@ -2325,8 +2325,14 @@
           console.error('Błąd logowania Google:', err);
           if (err && err.code === 'auth/unauthorized-domain') {
             showToast(`Dodaj domenę „${window.location.hostname}” w Firebase → Authentication → Settings → Authorized domains`);
+          } else if (err && err.code === 'auth/operation-not-allowed') {
+            showToast('Włącz metodę Google w Firebase → Authentication → Sign-in method');
+          } else if (err && err.code === 'auth/popup-blocked') {
+            showToast('Przeglądarka zablokowała okno logowania Google — zezwól na wyskakujące okna.');
+          } else if (err && err.code === 'auth/popup-closed-by-user') {
+            showToast('Zamknięto okno logowania przed zakończeniem.');
           } else {
-            showToast('Włącz metodę Google w Firebase → Authentication');
+            showToast(`Błąd logowania: ${err && err.code ? err.code : 'nieznany błąd'}`);
           }
         }
       });
